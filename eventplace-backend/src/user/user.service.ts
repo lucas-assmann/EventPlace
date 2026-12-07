@@ -10,6 +10,7 @@ import {
   InvalidUserCepException,
   UserAlreadyExistsException,
 } from '../errors/user.error';
+import { Prisma } from 'generated/prisma/client';
 import { PrismaService } from '../prisma.service';
 import { hashPassword } from '../utils/hash.password';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -188,14 +189,54 @@ export class UserService {
       ? this.user_age.getAge(updateUserDto.birthDate)
       : undefined;
 
-    if (updateUserDto.username) {
-      const usernameTaken = await this.prisma.user.findFirst({
-        where: { username: updateUserDto.username, NOT: { id } },
+    if (updateUserDto.username || updateUserDto.cellphone) {
+      const taken = await this.prisma.user.findFirst({
+        where: {
+          NOT: { id },
+          OR: [
+            ...(updateUserDto.username
+              ? [{ username: updateUserDto.username }]
+              : []),
+            ...(updateUserDto.cellphone
+              ? [{ cellphone: updateUserDto.cellphone }]
+              : []),
+          ],
+        },
       });
 
-      if (usernameTaken) {
+      if (taken) {
         throw new UserAlreadyExistsException();
       }
+    }
+
+    // CEP e número ficam no endereço do usuário. Antes, o telefone e o
+    // número eram ignorados e o endereço nunca acompanhava o CEP novo.
+    const current = await this.prisma.user.findUniqueOrThrow({
+      where: { id },
+      include: { localization: true },
+    });
+    const currentAddress = current.localization[0];
+    let localization: Prisma.UserUpdateInput['localization'];
+
+    if (updateUserDto.cep && updateUserDto.cep !== current.cep) {
+      const response = await this.getCep.getCep(updateUserDto.cep);
+      localization = {
+        deleteMany: {},
+        create: {
+          state: response.estado,
+          city: response.localidade,
+          street: response.logradouro || currentAddress?.street || '',
+          number: updateUserDto.number ?? currentAddress?.number ?? '',
+          neighborhood: response.bairro || currentAddress?.neighborhood || '',
+        },
+      };
+    } else if (updateUserDto.number && currentAddress) {
+      localization = {
+        update: {
+          where: { id: currentAddress.id },
+          data: { number: updateUserDto.number },
+        },
+      };
     }
 
     await this.prisma.user.update({
@@ -206,7 +247,9 @@ export class UserService {
         birthDate: updateUserDto.birthDate,
         avatar: updateUserDto.avatar,
         cep: updateUserDto.cep,
+        cellphone: updateUserDto.cellphone,
         age: userAge,
+        localization,
       },
     });
 
