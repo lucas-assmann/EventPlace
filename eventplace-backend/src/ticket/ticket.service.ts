@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   EnoughAgeException,
   EnoughTicket,
+  EventFullException,
   InvalidEmailException,
   NotEventOwnerException,
   NotExistTicket,
@@ -66,6 +67,21 @@ export class TicketService {
     // dentro de uma transação: duas compras ao mesmo tempo não vendem o
     // mesmo último ingresso.
     return this.prisma.$transaction(async (tx) => {
+      // Trava a linha do evento: compras do mesmo evento passam uma de
+      // cada vez, e a contagem da lotação não fica desatualizada.
+      await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${userTicket.eventId} FOR UPDATE`;
+
+      const sold = await tx.ticket.count({
+        where: {
+          ticketType: { eventId: userTicket.eventId },
+          status: { not: 'CANCELLED' },
+        },
+      });
+
+      if (sold >= userTicket.event.max_person_quantity) {
+        throw new EventFullException();
+      }
+
       const reserved = await tx.ticketType.updateMany({
         where: {
           id: createTicketDto.ticketTypeId,

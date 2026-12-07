@@ -228,3 +228,27 @@ export class NotEventOwnerException extends HttpException {
     );
   }
 }
+
+export class CapacityExceededException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'A soma dos ingressos passa da lotação do evento.',
+        error: 'CAPACITY_EXCEEDED',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class EventFullException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'O evento atingiu a lotação máxima.',
+        error: 'EVENT_FULL',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   DateInvalidException,
+  CapacityExceededException,
   EventAlreadyExistsException,
   EventNotFoundException,
   NotEventOwnerException,
@@ -43,6 +44,15 @@ export class EventService {
 
     if (eventExist) {
       throw new EventAlreadyExistsException();
+    }
+
+    // A soma dos ingressos de todos os tipos não pode passar da lotação.
+    const totalTickets = createEventDto.ticketType.reduce(
+      (total, type) => total + type.quantity,
+      0,
+    );
+    if (totalTickets > createEventDto.max_person_quantity) {
+      throw new CapacityExceededException();
     }
 
     // O ValidationPipe não transforma o corpo (transform: false), então as
@@ -164,6 +174,19 @@ export class EventService {
     });
 
     const { artistIds, cep, number, ...eventData } = updateEventDto;
+
+    // A lotação não pode ficar abaixo dos ingressos já vendidos.
+    if (eventData.max_person_quantity !== undefined) {
+      const sold = await this.prisma.ticket.count({
+        where: {
+          ticketType: { eventId: id },
+          status: { not: 'CANCELLED' },
+        },
+      });
+      if (eventData.max_person_quantity < sold) {
+        throw new CapacityExceededException();
+      }
+    }
 
     const newDate = eventData.date ? new Date(eventData.date) : undefined;
     const newEndAt = eventData.endAt ? new Date(eventData.endAt) : undefined;
