@@ -4,6 +4,8 @@ import { Ticket, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { RadioGroupField, type RadioOption } from "../radio-group";
 
+type ApiError = { response?: { data?: { error?: string; message?: string } } };
+
 export interface TicketOption {
   id: string;
   name: string;
@@ -23,6 +25,7 @@ export function TicketSelector({
   const [selected, setSelected] = useState(tickets[0].id);
   const [loading, setLoading] = useState(false);
   const [ageDialogOpen, setAgeDialogOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const selectedTicket = tickets.find((t) => t.id === selected)!;
 
@@ -36,17 +39,18 @@ export function TicketSelector({
   async function handleBuy() {
     try {
       setLoading(true);
+      setError(null);
 
       await onBuy?.(selectedTicket);
-    } catch (error: any) {
-      console.log(error.response?.data);
+    } catch (err: unknown) {
+      const data = (err as ApiError).response?.data;
 
-      if (error.response?.data?.error === "ENOUGH_AGE") {
+      if (data?.error === "ENOUGH_AGE") {
         setAgeDialogOpen(true);
         return;
       }
 
-      alert(error.response?.data?.message ?? "Erro ao comprar ingresso.");
+      setError(data?.message ?? "Erro ao comprar ingresso.");
     } finally {
       setLoading(false);
     }
@@ -83,6 +87,8 @@ export function TicketSelector({
 
             {loading ? "Comprando..." : "Comprar ingresso"}
           </Button>
+
+          {error && <p className="mt-3 text-center text-sm text-red-400">{error}</p>}
         </div>
       </div>
 
