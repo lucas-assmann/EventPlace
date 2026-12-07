@@ -301,3 +301,16 @@ export class TicketExpiredException extends HttpException {
     );
   }
 }
+
+export class EventHasSalesException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'O evento já tem ingressos vendidos: data, término, endereço, classificação e lotação não podem mais mudar.',
+        error: 'EVENT_HAS_SALES',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}

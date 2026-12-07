@@ -39,6 +39,7 @@ export interface EventDTO {
   max_person_quantity: number;
   status: "WILL_HAPPEN" | "ONGOING" | "FINISHED";
   endAt: string;
+  hasSales?: boolean;
   createdAt: string;
   updatedAt: string;
   cep: string;

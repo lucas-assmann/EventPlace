@@ -1,7 +1,9 @@
+import { releaseExpiredReservations } from 'src/ticket/reservation';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   DateInvalidException,
   CapacityExceededException,
+  EventHasSalesException,
   EventAlreadyExistsException,
   EventNotFoundException,
   NotEventOwnerException,
@@ -164,7 +166,22 @@ export class EventService {
       throw new EventNotFoundException();
     }
 
-    return event;
+    // A tela de edição precisa saber se o evento já vendeu, para travar
+    // os campos que não podem mais mudar.
+    const hasSales = (await this.countSold(id)) > 0;
+
+    return { ...event, hasSales };
+  }
+
+  // Ingressos que contam como venda: pagos ou com a reserva ainda valendo.
+  private async countSold(eventId: string) {
+    await releaseExpiredReservations(this.prisma);
+    return this.prisma.ticket.count({
+      where: {
+        ticketType: { eventId },
+        status: { not: 'CANCELLED' },
+      },
+    });
   }
 
   async update(id: string, updateEventDto: UpdateEventDto, userId: string) {
@@ -176,21 +193,42 @@ export class EventService {
 
     const { artistIds, cep, number, complement, ...eventData } = updateEventDto;
 
-    // A lotação não pode ficar abaixo dos ingressos já vendidos.
-    if (eventData.max_person_quantity !== undefined) {
-      const sold = await this.prisma.ticket.count({
-        where: {
-          ticketType: { eventId: id },
-          status: { not: 'CANCELLED' },
-        },
-      });
-      if (eventData.max_person_quantity < sold) {
-        throw new CapacityExceededException();
+    // Depois da primeira venda (paga ou reservada), o que muda o que a
+    // pessoa comprou fica travado: data, término, endereço, classificação
+    // e lotação. Descrição, banner, telefone e título continuam livres.
+    // Mandar o mesmo valor de antes não conta como mudança, porque a tela
+    // de edição envia o formulário inteiro.
+    if ((await this.countSold(id)) > 0) {
+      const address = current.localization[0];
+      const sameTime = (value: Date | string | undefined, saved: Date) =>
+        value === undefined || new Date(value).getTime() === saved.getTime();
+      const changes = [
+        !sameTime(eventData.date, current.date),
+        !sameTime(eventData.endAt, current.endAt),
+        cep !== undefined && cep !== current.cep,
+        number !== undefined && number !== address?.number,
+        complement !== undefined &&
+          (complement || null) !== (address?.complement ?? null),
+        eventData.appropriate_age !== undefined &&
+          eventData.appropriate_age !== current.appropriate_age,
+        eventData.max_person_quantity !== undefined &&
+          Number(eventData.max_person_quantity) !== current.max_person_quantity,
+      ];
+
+      if (changes.some(Boolean)) {
+        throw new EventHasSalesException();
       }
     }
 
-    const newDate = eventData.date ? new Date(eventData.date) : undefined;
-    const newEndAt = eventData.endAt ? new Date(eventData.endAt) : undefined;
+    // Só valida a data que mudou: reenviar a data de um evento já começado
+    // não pode cair na regra de data no passado.
+    const changedDate = (value: Date | string | undefined, saved: Date) => {
+      if (!value) return undefined;
+      const parsed = new Date(value);
+      return parsed.getTime() === saved.getTime() ? undefined : parsed;
+    };
+    const newDate = changedDate(eventData.date, current.date);
+    const newEndAt = changedDate(eventData.endAt, current.endAt);
     const date = newDate ?? current.date;
     const endAt = newEndAt ?? current.endAt;
     if (

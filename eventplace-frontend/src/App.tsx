@@ -12,6 +12,7 @@ const AllEvents = lazy(() => import('./pages/all-event').then((m) => ({ default:
 const CheckInPage = lazy(() => import('./pages/check-in').then((m) => ({ default: m.CheckInPage })))
 const EmailVerified = lazy(() => import('./pages/confirm-email').then((m) => ({ default: m.EmailVerified })))
 const EditProfile = lazy(() => import('./pages/edit-profile').then((m) => ({ default: m.EditProfile })))
+const EditEvent = lazy(() => import('./pages/edit-event').then((m) => ({ default: m.EditEvent })))
 const EventPage = lazy(() => import('./pages/event').then((m) => ({ default: m.EventPage })))
 const EventCheckinsPage = lazy(() => import('./pages/event-checkin').then((m) => ({ default: m.EventCheckinsPage })))
 const LocalEvent = lazy(() => import('./pages/local').then((m) => ({ default: m.LocalEvent })))
@@ -59,6 +60,7 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/ticket" element={<TicketsPage />} />
           <Route path="/event/:id" element={<EventPage />} />
+          <Route path="/event/:id/edit" element={<EditEvent />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="*" element={<NotFound />} />
           <Route path="/local" element={<LocalEvent />} />

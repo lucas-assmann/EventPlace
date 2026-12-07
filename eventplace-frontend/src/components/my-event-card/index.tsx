@@ -11,6 +11,7 @@ import {
   Trash2,
   TriangleAlert,
   Users,
+  Pencil,
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -137,22 +138,35 @@ export function MyEventCard({
 
         <div className="mt-auto border-t border-white/6 pt-3">
           {status === "WILL_HAPPEN" && (
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setOpenStart(true)}
-                className="flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700"
-              >
-                <Play className="mr-2 h-4 w-4" />
-                Iniciar
-              </Button>
+            <div className="flex flex-col gap-2">
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => setOpenStart(true)}
+                  className="flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700"
+                >
+                  <Play className="mr-2 h-4 w-4" />
+                  Iniciar
+                </Button>
+
+                <Button
+                  variant="destructive"
+                  className="flex-1 cursor-pointer"
+                  onClick={() => setOpenDelete(true)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Excluir
+                </Button>
+              </div>
 
               <Button
-                variant="destructive"
-                className="flex-1 cursor-pointer"
-                onClick={() => setOpenDelete(true)}
+                asChild
+                variant="outline"
+                className="w-full border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-white"
               >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Excluir
+                <Link to={`/event/${id}/edit`}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Editar
+                </Link>
               </Button>
             </div>
           )}
