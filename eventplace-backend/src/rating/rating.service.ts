@@ -77,13 +77,31 @@ export class RatingService {
       throw new CannotRateException();
     }
 
-    return this.prisma.rating.create({
-      data: {
-        eventId: dto.eventId,
-        userId,
-        stars: dto.stars,
-        comment: dto.comment,
-      },
+    // A nota do organizador (exibida nos cards) é a média das avaliações de
+    // todos os eventos dele. Antes ela nunca era atualizada e ficava em 0.
+    return this.prisma.$transaction(async (tx) => {
+      const rating = await tx.rating.create({
+        data: {
+          eventId: dto.eventId,
+          userId,
+          stars: dto.stars,
+          comment: dto.comment,
+        },
+        include: { event: { select: { userId: true } } },
+      });
+
+      const organizerId = rating.event.userId;
+      const { _avg } = await tx.rating.aggregate({
+        where: { event: { userId: organizerId } },
+        _avg: { stars: true },
+      });
+
+      await tx.user.update({
+        where: { id: organizerId },
+        data: { rating: _avg.stars ?? 0 },
+      });
+
+      return rating;
     });
   }
 }

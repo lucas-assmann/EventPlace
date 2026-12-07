@@ -7,6 +7,7 @@ import api from '@/lib/api'
 import { Info, Ticket } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { EventRating } from '@/components/event-rating'
 
 export function EventPage() {
   const { id } = useParams()
@@ -65,10 +66,17 @@ export function EventPage() {
                 </div>
                 <p className="leading-7 text-white/60">{event.description}</p>
               </div>
+
+              <EventRating eventId={event.id} />
             </div>
           </div>
 
           <div className="lg:w-110">
+            {event.status === "FINISHED" ? (
+              <div className="rounded-2xl border border-white/10 bg-zinc-900 p-6 text-center text-white/60">
+                Este evento já foi encerrado. As vendas estão fechadas.
+              </div>
+            ) : (
             <TicketSelector
               tickets={event.ticketType.map((t) => ({
                 id: t.id,
@@ -84,6 +92,7 @@ export function EventPage() {
                 navigate(`/payment/${response.data.id}`);
               }}
             />
+            )}
           </div>
         </div>
       </main>

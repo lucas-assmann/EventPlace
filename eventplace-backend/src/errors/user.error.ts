@@ -269,8 +269,20 @@ export class EventNotOngoingException extends HttpException {
   constructor() {
     super(
       {
-        message: 'O check-in só abre depois que o evento é iniciado.',
+        message: 'O check-in só funciona com o evento em andamento.',
         error: 'EVENT_NOT_ONGOING',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class EventClosedException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'As vendas deste evento foram encerradas.',
+        error: 'EVENT_CLOSED',
       },
       HttpStatus.UNPROCESSABLE_ENTITY,
     );

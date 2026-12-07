@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   EnoughAgeException,
   EnoughTicket,
+  EventClosedException,
   EventFullException,
   EventNotOngoingException,
   InvalidEmailException,
@@ -50,7 +51,7 @@ export class TicketService {
       userTicket.event.status !== EventStatus.WILL_HAPPEN &&
       userTicket.event.status !== EventStatus.ONGOING
     ) {
-      throw new NotExistTicket();
+      throw new EventClosedException();
     }
 
     if (userTicket.event.appropriate_age === Appropriate_age.ADULT) {
