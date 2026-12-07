@@ -124,13 +124,13 @@ export function MyEventCard({
         <div className="flex items-center gap-1.5 text-xs text-white/35">
           <CheckCircle className="h-3 w-3" />
           <TypographyP className="text-xs text-white/40">
-            {availableTickets} ingressos disponíveis
+            {availableTickets} {availableTickets === 1 ? "ingresso disponível" : "ingressos disponíveis"}
           </TypographyP>
         </div>
 
         <div className="flex items-center gap-2 text-xs text-white/40">
           <CircleCheckBig className="h-3 w-3 text-green-400" />
-          {totalCheckins} check-ins realizados
+          {totalCheckins} {totalCheckins === 1 ? "check-in realizado" : "check-ins realizados"}
         </div>
 
         <div className="mt-auto border-t border-white/6 pt-3">
@@ -156,7 +156,7 @@ export function MyEventCard({
           )}
 
           {status === "ONGOING" && (
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2">
               <div className="flex gap-2">
 
                 <Button
@@ -185,7 +185,7 @@ export function MyEventCard({
 
               <Button
                 onClick={() => setOpenFinish(true)}
-                className="flex-1 bg-red-600 hover:bg-red-700 cursor-pointer"
+                className="w-full bg-red-600 hover:bg-red-700 cursor-pointer"
               >
                 <Square className="mr-2 h-4 w-4" />
                 Finalizar

@@ -81,7 +81,9 @@ export function EventCheckinsPage() {
           </h1>
 
           <p className="mt-2 text-zinc-400">
-            {users.length} participantes já entraram no evento.
+            {users.length === 1
+              ? "1 participante já entrou no evento."
+              : `${users.length} participantes já entraram no evento.`}
           </p>
 
         </div>
