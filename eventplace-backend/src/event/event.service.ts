@@ -1,12 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   DateInvalidException,
   EventAlreadyExistsException,
-  UnauthorizedExceptionRoute,
+  EventNotFoundException,
+  NotEventOwnerException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { GetCep } from 'src/utils/get.cep.utils';
@@ -20,6 +17,22 @@ export class EventService {
     private prisma: PrismaService,
     private getCep: GetCep,
   ) {}
+
+  // Busca o evento e confere o organizador: 404 se não existe, 403 se é
+  // de outra pessoa.
+  private async findOwnedEvent(id: string, userId: string) {
+    const event = await this.prisma.event.findUnique({ where: { id } });
+
+    if (!event) {
+      throw new EventNotFoundException();
+    }
+
+    if (event.userId !== userId) {
+      throw new NotEventOwnerException();
+    }
+
+    return event;
+  }
 
   async create(createEventDto: CreateEventDto, userId: string) {
     const response = await this.getCep.getCep(createEventDto.cep);
@@ -114,7 +127,7 @@ export class EventService {
   }
 
   async findOne(id: string) {
-    return this.prisma.event.findUnique({
+    const event = await this.prisma.event.findUnique({
       where: {
         id,
       },
@@ -129,20 +142,16 @@ export class EventService {
         },
       },
     });
+
+    if (!event) {
+      throw new EventNotFoundException();
+    }
+
+    return event;
   }
 
   async update(id: string, updateEventDto: UpdateEventDto, userId: string) {
-    const event = await this.prisma.event.findUnique({
-      where: { id },
-      include: {
-        localization: true,
-        ticketType: true,
-      },
-    });
-
-    if (event!.userId !== userId) {
-      throw new UnauthorizedExceptionRoute();
-    }
+    await this.findOwnedEvent(id, userId);
 
     const { artistIds, ...eventData } = updateEventDto;
 
@@ -164,13 +173,7 @@ export class EventService {
   }
 
   async remove(id: string, userId: string) {
-    const event = await this.prisma.event.findUnique({
-      where: { id },
-    });
-
-    if (event!.userId !== userId) {
-      throw new UnauthorizedExceptionRoute();
-    }
+    await this.findOwnedEvent(id, userId);
 
     await this.prisma.event.delete({
       where: { id },
@@ -180,13 +183,7 @@ export class EventService {
   }
 
   async addArtist(eventId: string, artistId: string, userId: string) {
-    const event = await this.prisma.event.findUnique({
-      where: { id: eventId },
-    });
-
-    if (event!.userId !== userId) {
-      throw new UnauthorizedExceptionRoute();
-    }
+    await this.findOwnedEvent(eventId, userId);
 
     await this.prisma.eventArtist.create({
       data: { eventId, userId: artistId },
@@ -196,13 +193,7 @@ export class EventService {
   }
 
   async removeArtist(eventId: string, artistId: string, userId: string) {
-    const event = await this.prisma.event.findUnique({
-      where: { id: eventId },
-    });
-
-    if (event!.userId !== userId) {
-      throw new UnauthorizedExceptionRoute();
-    }
+    await this.findOwnedEvent(eventId, userId);
 
     await this.prisma.eventArtist.delete({
       where: {
@@ -214,19 +205,7 @@ export class EventService {
   }
 
   async startEvent(id: string, userId: string) {
-    const event = await this.prisma.event.findUnique({
-      where: {
-        id,
-      },
-    });
-
-    if (!event) {
-      throw new UnauthorizedExceptionRoute();
-    }
-
-    if (event.userId !== userId) {
-      throw new UnauthorizedException('Você não é o organizador deste evento.');
-    }
+    const event = await this.findOwnedEvent(id, userId);
 
     if (event.status !== 'WILL_HAPPEN') {
       throw new BadRequestException('O evento não pode ser iniciado.');
@@ -243,19 +222,7 @@ export class EventService {
   }
 
   async finishEvent(id: string, userId: string) {
-    const event = await this.prisma.event.findUnique({
-      where: {
-        id,
-      },
-    });
-
-    if (!event) {
-      throw new UnauthorizedExceptionRoute();
-    }
-
-    if (event.userId !== userId) {
-      throw new UnauthorizedException('Você não é o organizador deste evento.');
-    }
+    const event = await this.findOwnedEvent(id, userId);
 
     if (event.status !== 'ONGOING') {
       throw new BadRequestException('O evento não está em andamento.');

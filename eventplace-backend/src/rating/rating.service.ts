@@ -6,7 +6,7 @@ import {
 } from 'generated/prisma/client';
 import {
   CannotRateException,
-  UnauthorizedExceptionRoute,
+  EventNotFoundException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
@@ -23,7 +23,7 @@ export class RatingService {
     });
 
     if (!event) {
-      throw new UnauthorizedExceptionRoute();
+      throw new EventNotFoundException();
     }
 
     if (event.status !== EventStatus.FINISHED) {

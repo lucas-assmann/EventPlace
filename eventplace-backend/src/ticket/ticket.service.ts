@@ -1,8 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
   EnoughAgeException,
   EnoughTicket,
   InvalidEmailException,
+  NotEventOwnerException,
   NotExistTicket,
   PaymentUnavailableException,
   TicketAlreadyCheckin,
@@ -254,7 +255,7 @@ export class TicketService {
     }
 
     if (ticket.ticketType.event.userId !== ownerId) {
-      throw new UnauthorizedException('Você não é o organizador deste evento.');
+      throw new NotEventOwnerException();
     }
 
     if (ticket.status !== 'CONFIRMED') {
@@ -299,7 +300,7 @@ export class TicketService {
     }
 
     if (ticket.ticketType.event.userId !== ownerId) {
-      throw new UnauthorizedException('Você não é o organizador deste evento.');
+      throw new NotEventOwnerException();
     }
 
     await this.prisma.ticket.update({
@@ -336,7 +337,7 @@ export class TicketService {
     }
 
     if (ticket.ticketType.event.userId !== ownerId) {
-      throw new UnauthorizedException('Você não é o organizador deste evento.');
+      throw new NotEventOwnerException();
     }
 
     return {

@@ -204,3 +204,27 @@ export class CannotRateException extends HttpException {
     );
   }
 }
+
+export class EventNotFoundException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'Evento não encontrado',
+        error: 'EVENT_NOT_FOUND',
+      },
+      HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
+export class NotEventOwnerException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'Você não é o organizador deste evento.',
+        error: 'NOT_EVENT_OWNER',
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}
