@@ -11,7 +11,7 @@ export class PrismaService extends PrismaClient {
     });
 
     const adapter = new PrismaPg(pool);
-    // A senha nunca sai nas consultas de usuario. Quem precisa dela
+    // A senha nunca sai nas consultas de usuário. Quem precisa dela
     // (login e troca de senha) pede com `omit: { password: false }`.
     super({ adapter, omit: { user: { password: true } } });
   }

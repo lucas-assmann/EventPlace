@@ -160,7 +160,8 @@ export class NeededValidationException extends HttpException {
   constructor() {
     super(
       {
-        message: 'Validação necessária',
+        message:
+          'Confirme seu email: enviamos um link novo para a sua caixa de entrada.',
         error: 'NEEDED_VALIDATION',
       },
       HttpStatus.UNPROCESSABLE_ENTITY,

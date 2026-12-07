@@ -3,11 +3,11 @@ import { JwtService } from '@nestjs/jwt';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { verify } from '@node-rs/argon2';
 import {
-  ActiveUserException,
   NeededValidationException,
   UserNotFoundException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
+import { EmailService } from 'src/utils/email';
 import { CreateAuthDto } from './dto/create-auth.dto';
 
 @Injectable()
@@ -15,6 +15,7 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private emailService: EmailService,
   ) {}
   async validateUser(
     createAuthDto: CreateAuthDto,
@@ -24,32 +25,19 @@ export class AuthService {
       omit: { password: false },
     });
 
-    if (!user) {
+    // A senha é conferida antes de qualquer outro erro, e e-mail ou senha
+    // errados têm a mesma resposta: assim o login não revela se a conta existe.
+    const passwordMatch = user
+      ? await verify(user.password, createAuthDto.password)
+      : false;
+
+    if (!user || !passwordMatch) {
       throw new UserNotFoundException();
     }
 
     if (user.isVerified === false) {
+      await this.emailService.sendEmail(user.email, user.id);
       throw new NeededValidationException();
-    }
-
-    const verifyToken = await this.prisma.sessionList.findFirst({
-      where: { userId: user.id },
-    });
-
-    if (verifyToken) {
-      throw new ActiveUserException();
-    }
-
-    const passwordMatch = await verify(user.password, createAuthDto.password);
-
-    if (!passwordMatch) {
-      throw new UserNotFoundException();
-    }
-
-    if (verifyToken) {
-      await this.prisma.sessionList.deleteMany({
-        where: { userId: user.id },
-      });
     }
 
     const session = await this.prisma.sessionList.create({

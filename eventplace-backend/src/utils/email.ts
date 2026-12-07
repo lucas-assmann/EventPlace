@@ -38,15 +38,15 @@ export class EmailService {
     });
   }
 
-  // Sem o Gmail configurado (desenvolvimento), o e-mail nao sai e o
-  // conteudo importante aparece no console da API.
+  // Sem o Gmail configurado (desenvolvimento), o e-mail não sai e o
+  // conteúdo importante aparece no console da API.
   private async deliver(
     options: nodemailer.SendMailOptions & { to: string },
     consoleSummary: string,
   ) {
     if (!this.isConfigured) {
       this.logger.warn(
-        `E-mail nao configurado. Para ${options.to}: ${consoleSummary}`,
+        `E-mail não configurado. Para ${options.to}: ${consoleSummary}`,
       );
       return;
     }
