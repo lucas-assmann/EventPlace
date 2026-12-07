@@ -12,6 +12,7 @@ import { AuthService } from './auth.service';
   controllers: [AuthController],
   providers: [AuthService, AuthGuard, PrismaService, EmailService],
   imports: [
+    ConfigModule,
     ScheduleModule.forRoot(),
     JwtModule.registerAsync({
       imports: [ConfigModule],

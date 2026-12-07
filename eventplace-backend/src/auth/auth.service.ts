@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { verify } from '@node-rs/argon2';
@@ -43,7 +44,11 @@ export class AuthService {
     const session = await this.prisma.sessionList.create({
       data: {
         userId: user.id,
-        token: await this.jwtService.signAsync({ id: user.id }),
+        // O jwtid deixa cada token único, mesmo em dois logins no mesmo segundo.
+        token: await this.jwtService.signAsync(
+          { id: user.id },
+          { jwtid: randomUUID() },
+        ),
       },
     });
 
