@@ -3,11 +3,13 @@ import {
   EnoughAgeException,
   EnoughTicket,
   EventFullException,
+  EventNotOngoingException,
   InvalidEmailException,
   NotEventOwnerException,
   NotExistTicket,
   PaymentUnavailableException,
   TicketAlreadyCheckin,
+  TicketFromOtherEventException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { EmailService } from 'src/utils/email';
@@ -253,12 +255,19 @@ export class TicketService {
     return searchTicketTypeByUser;
   }
 
-  async checkin(entryCode: string, ownerId: string) {
+  // Busca o ingresso pelo código de entrada e confere se a pessoa logada é a
+  // organizadora e, quando informado, se o ingresso é deste evento.
+  private async findTicketForCheckin(
+    entryCode: string,
+    ownerId: string,
+    eventId?: string,
+  ) {
     const ticket = await this.prisma.ticket.findUnique({
       where: {
-        entryCode,
+        entryCode: entryCode.trim().toUpperCase(),
       },
       include: {
+        user: true,
         ticketType: {
           include: {
             event: true,
@@ -273,89 +282,54 @@ export class TicketService {
 
     if (ticket.ticketType.event.userId !== ownerId) {
       throw new NotEventOwnerException();
+    }
+
+    if (eventId && ticket.ticketType.eventId !== eventId) {
+      throw new TicketFromOtherEventException();
+    }
+
+    return ticket;
+  }
+
+  async checkin(entryCode: string, eventId: string, ownerId: string) {
+    const ticket = await this.findTicketForCheckin(entryCode, ownerId, eventId);
+
+    if (ticket.ticketType.event.status !== EventStatus.ONGOING) {
+      throw new EventNotOngoingException();
     }
 
     if (ticket.status !== 'CONFIRMED') {
       throw new PaymentUnavailableException();
     }
 
-    if (ticket.entryStatus === 'ENTERED') {
+    // A condição no próprio update evita duas entradas com o mesmo código
+    // quando duas portarias leem o ingresso ao mesmo tempo.
+    const { count } = await this.prisma.ticket.updateMany({
+      where: {
+        id: ticket.id,
+        entryStatus: 'NOT_ENTERED',
+      },
+      data: {
+        entryStatus: 'ENTERED',
+      },
+    });
+
+    if (count === 0) {
       throw new TicketAlreadyCheckin();
     }
 
-    await this.prisma.ticket.update({
-      where: {
-        id: ticket.id,
-      },
-      data: {
-        entryStatus: 'ENTERED',
-      },
-    });
-
     return {
       message: 'Entrada liberada com sucesso.',
     };
   }
 
-  async previewCheckin(entryCode: string, ownerId: string) {
-    const ticket = await this.prisma.ticket.findUnique({
-      where: {
-        entryCode,
-      },
-      include: {
-        user: true,
-        ticketType: {
-          include: {
-            event: true,
-          },
-        },
-      },
-    });
-
-    if (!ticket) {
-      throw new NotExistTicket();
-    }
-
-    if (ticket.ticketType.event.userId !== ownerId) {
-      throw new NotEventOwnerException();
-    }
-
-    await this.prisma.ticket.update({
-      where: {
-        id: ticket.id,
-      },
-      data: {
-        entryStatus: 'ENTERED',
-      },
-    });
-
-    return {
-      message: 'Entrada liberada com sucesso.',
-    };
-  }
-
-  async getTicketByEntryCode(entryCode: string, ownerId: string) {
-    const ticket = await this.prisma.ticket.findUnique({
-      where: {
-        entryCode,
-      },
-      include: {
-        user: true,
-        ticketType: {
-          include: {
-            event: true,
-          },
-        },
-      },
-    });
-
-    if (!ticket) {
-      throw new NotExistTicket();
-    }
-
-    if (ticket.ticketType.event.userId !== ownerId) {
-      throw new NotEventOwnerException();
-    }
+  // Só consulta: a entrada é liberada em `checkin`.
+  async getTicketByEntryCode(
+    entryCode: string,
+    ownerId: string,
+    eventId?: string,
+  ) {
+    const ticket = await this.findTicketForCheckin(entryCode, ownerId, eventId);
 
     return {
       id: ticket.id,

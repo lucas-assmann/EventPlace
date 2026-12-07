@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 
 interface TicketData {
   id: string;
@@ -20,29 +21,43 @@ interface TicketData {
   price: number;
   purchaseDate: string;
   entryStatus: "ENTERED" | "NOT_ENTERED";
+  status: "PENDING" | "CONFIRMED" | "CANCELLED";
+}
+
+type ApiError = { response?: { data?: { message?: string } } };
+
+function apiMessage(err: unknown, fallback: string) {
+  return (err as ApiError).response?.data?.message ?? fallback;
 }
 
 export function CheckInPage() {
+  const { eventId } = useParams();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [ticket, setTicket] = useState<TicketData | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
-  async function searchTicket() {
-    if (!code.trim()) {
-      alert("Digite o código do ingresso.");
+  async function searchTicket(event?: React.FormEvent) {
+    event?.preventDefault();
+    const entryCode = code.trim().toUpperCase();
+
+    if (!entryCode) {
+      setFeedback({ type: "error", text: "Digite o código do ingresso." });
       return;
     }
 
     try {
       setLoading(true);
+      setFeedback(null);
 
-      const { data } = await api.get(`/ticket/checkin/${code}`);
+      const { data } = await api.get<TicketData>(`/ticket/checkin/${entryCode}`, {
+        params: { eventId },
+      });
 
       setTicket(data);
     } catch (err) {
-      console.error(err);
       setTicket(null);
-      alert("Ingresso não encontrado.");
+      setFeedback({ type: "error", text: apiMessage(err, "Ingresso não encontrado.") });
     } finally {
       setLoading(false);
     }
@@ -50,11 +65,13 @@ export function CheckInPage() {
 
   async function confirmCheckin() {
     try {
+      setFeedback(null);
       await api.post("/ticket/checkin", {
-        entryCode: code,
+        entryCode: code.trim().toUpperCase(),
+        eventId,
       });
 
-      alert("Check-in realizado com sucesso!");
+      setFeedback({ type: "success", text: "Entrada liberada!" });
 
       setTicket((old) =>
         old
@@ -65,8 +82,7 @@ export function CheckInPage() {
           : null
       );
     } catch (err) {
-      console.error(err);
-      alert("Erro ao realizar check-in.");
+      setFeedback({ type: "error", text: apiMessage(err, "Erro ao realizar check-in.") });
     }
   }
 
@@ -90,18 +106,19 @@ export function CheckInPage() {
 
         <div className="rounded-3xl border border-white/10 bg-zinc-900/70 p-6 backdrop-blur">
 
-          <div className="flex gap-3">
+          <form onSubmit={searchTicket} className="flex flex-col gap-3 sm:flex-row">
 
             <Input
               placeholder="Código do ingresso..."
               value={code}
               onChange={(e) => setCode(e.target.value)}
+              autoFocus
               className="h-12 border-zinc-800 bg-zinc-950 text-white"
             />
 
             <Button
+              type="submit"
               variant="event"
-              onClick={searchTicket}
               disabled={loading}
               className="h-12 px-8 cursor-pointer"
             >
@@ -109,7 +126,13 @@ export function CheckInPage() {
               {loading ? "Buscando..." : "Buscar"}
             </Button>
 
-          </div>
+          </form>
+
+          {feedback && (
+            <p className={`mt-4 text-sm ${feedback.type === "error" ? "text-red-400" : "text-emerald-400"}`}>
+              {feedback.text}
+            </p>
+          )}
 
         </div>
 
@@ -125,14 +148,16 @@ export function CheckInPage() {
 
               <Badge
                 className={
-                  ticket.entryStatus === "ENTERED"
+                  ticket.entryStatus === "ENTERED" || ticket.status !== "CONFIRMED"
                     ? "border-red-500/30 bg-red-500/15 text-red-300"
                     : "border-green-500/30 bg-green-500/15 text-green-300"
                 }
               >
                 {ticket.entryStatus === "ENTERED"
                   ? "UTILIZADO"
-                  : "CONFIRMADO"}
+                  : ticket.status === "CONFIRMED"
+                    ? "PAGO"
+                    : "NÃO PAGO"}
               </Badge>
 
             </div>
@@ -184,7 +209,7 @@ export function CheckInPage() {
                     </p>
 
                     <p className="font-medium text-white">
-                      R$ {Number(ticket.price).toFixed(2)}
+                      {Number(ticket.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </p>
                   </div>
                 </div>
@@ -218,14 +243,16 @@ export function CheckInPage() {
             <Button
               variant="event"
               className="mt-8 h-12 w-full text-base"
-              disabled={ticket.entryStatus === "ENTERED"}
+              disabled={ticket.entryStatus === "ENTERED" || ticket.status !== "CONFIRMED"}
               onClick={confirmCheckin}
             >
               <CircleCheckBig className="mr-2 h-5 w-5" />
 
               {ticket.entryStatus === "ENTERED"
                 ? "Ingresso já utilizado"
-                : "Liberar Entrada"}
+                : ticket.status !== "CONFIRMED"
+                  ? "Pagamento não confirmado"
+                  : "Liberar entrada"}
             </Button>
 
           </div>

@@ -252,3 +252,27 @@ export class EventFullException extends HttpException {
     );
   }
 }
+
+export class TicketFromOtherEventException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'Este ingresso é de outro evento.',
+        error: 'TICKET_FROM_OTHER_EVENT',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class EventNotOngoingException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'O check-in só abre depois que o evento é iniciado.',
+        error: 'EVENT_NOT_ONGOING',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
