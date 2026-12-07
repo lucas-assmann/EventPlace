@@ -15,6 +15,7 @@ export interface Localization {
   street: string;
   neighborhood: string;
   number: string;
+  complement?: string | null;
   createdAt: string;
   updatedAt: string;
 }

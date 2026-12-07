@@ -59,6 +59,7 @@ export function EditProfile() {
           birthDate: user.birthDate?.slice(0, 10),
           cep: user.cep,
           number: user.localization?.[0]?.number ?? '',
+          complement: user.localization?.[0]?.complement ?? '',
           cellphone: user.cellphone ?? '',
         })
       })
@@ -167,6 +168,11 @@ export function EditProfile() {
                 <Input {...register('number')} placeholder="100" className="mt-1 bg-black border-white/15 text-white" />
                 {errors.number && <span className="text-xs text-red-400">{errors.number.message}</span>}
               </div>
+            </div>
+            <div>
+              <Label className="text-white/60">Complemento (opcional)</Label>
+              <Input {...register('complement')} placeholder="Apto, bloco, sala" className="mt-1 bg-black border-white/15 text-white" />
+              {errors.complement && <span className="text-xs text-red-400">{errors.complement.message}</span>}
             </div>
           </section>
 

@@ -61,6 +61,12 @@ export class CreateUserDto {
   @IsString()
   @MaxLength(100)
   neighborhood?: string;
+
+  // Complemento do endereço (apartamento, bloco, sala). Opcional.
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  complement?: string;
 }
 
 export class AddressResponse {

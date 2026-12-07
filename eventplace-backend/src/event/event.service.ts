@@ -86,6 +86,7 @@ export class EventService {
             city: response.localidade,
             street: response.logradouro,
             number: createEventDto.number,
+            complement: createEventDto.complement || null,
             neighborhood: response.bairro,
           },
         },
@@ -173,7 +174,7 @@ export class EventService {
       include: { localization: true },
     });
 
-    const { artistIds, cep, number, ...eventData } = updateEventDto;
+    const { artistIds, cep, number, complement, ...eventData } = updateEventDto;
 
     // A lotação não pode ficar abaixo dos ingressos já vendidos.
     if (eventData.max_person_quantity !== undefined) {
@@ -213,11 +214,25 @@ export class EventService {
           city: response.localidade,
           street: response.logradouro,
           number: number ?? current.localization[0]?.number ?? '',
+          complement:
+            complement !== undefined
+              ? complement || null
+              : (current.localization[0]?.complement ?? null),
           neighborhood: response.bairro,
         },
       };
-    } else if (number) {
-      localization = { updateMany: { where: {}, data: { number } } };
+    } else if (number || complement !== undefined) {
+      localization = {
+        updateMany: {
+          where: {},
+          data: {
+            ...(number ? { number } : {}),
+            ...(complement !== undefined
+              ? { complement: complement || null }
+              : {}),
+          },
+        },
+      };
     }
 
     await this.prisma.event.update({

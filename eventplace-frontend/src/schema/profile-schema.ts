@@ -8,6 +8,7 @@ export const profileSchema = z.object({
   birthDate: z.string().min(1, "Data de nascimento obrigatória"),
   cep: z.string().length(8, "CEP deve ter 8 dígitos"),
   number: z.string().min(1).max(5),
+  complement: z.string().max(60, "Máximo de 60 caracteres").optional(),
   cellphone: z
     .string()
     .min(7, "Número de telefone obrigatório")

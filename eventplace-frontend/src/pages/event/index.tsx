@@ -2,12 +2,18 @@ import { EventArtists } from '@/components/event-artist'
 import { EventHeader } from '@/components/event-header'
 import { EventSkeleton } from '@/components/skeleton/event-skeleton.index'
 import { TicketSelector } from '@/components/ticket-selector'
-import type { EventDTO } from '@/interface/event-interface'
+import type { EventDTO, Localization } from '@/interface/event-interface'
 import api from '@/lib/api'
 import { Info, Ticket } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { EventRating } from '@/components/event-rating'
+
+// Rua, número, complemento e cidade, pulando o que estiver vazio.
+function formatAddress(local: Localization) {
+  const street = [local.street, local.number].filter(Boolean).join(', ')
+  return [street, local.complement, local.city].filter(Boolean).join(' - ')
+}
 
 export function EventPage() {
   const { id } = useParams()
@@ -50,7 +56,7 @@ export function EventPage() {
             <EventHeader
               title={event.title}
               date={event.date}
-              location={event.localization?.[0] ? `${event.localization[0].street}, ${event.localization[0].city}` : 'Local não informado'}
+              location={event.localization?.[0] ? formatAddress(event.localization[0]) : 'Local não informado'}
               author={event.user ?? { name: 'Desconhecido' }}
               category={event.appropriate_age}
               cellphone={event.cellphone}

@@ -53,6 +53,12 @@ export class CreateEventDto {
   @IsString()
   number: string;
 
+  // Complemento do endereço (apartamento, bloco, sala). Opcional.
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  complement?: string;
+
   @Transform(({ value }) => new Date(value as string))
   @IsNotEmpty()
   endAt: Date;

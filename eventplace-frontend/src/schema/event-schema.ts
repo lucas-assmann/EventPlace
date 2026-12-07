@@ -19,6 +19,7 @@ export const eventSchema = z.object({
   max_person_quantity: z.coerce.number().min(1),
   cep: z.string().length(8, "CEP deve ter 8 dígitos"),
   number: z.string().min(1),
+  complement: z.string().max(60, "Máximo de 60 caracteres").optional(),
   endAt: z.string().min(1, "Data de término obrigatória"),
   artistIds: z.array(z.string().uuid()).optional(),
   ticketType: z

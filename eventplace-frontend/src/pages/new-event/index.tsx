@@ -172,6 +172,11 @@ export function NewEvent() {
                 {errors.number && <span className="text-xs text-red-400">{errors.number.message}</span>}
               </div>
             </div>
+            <div>
+              <Label className="text-white/60">Complemento (opcional)</Label>
+              <Input {...register('complement')} placeholder="Apto, bloco, sala" className="mt-1 bg-black border-white/15 text-white" />
+              {errors.complement && <span className="text-xs text-red-400">{errors.complement.message}</span>}
+            </div>
           </section>
 
           <section className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">

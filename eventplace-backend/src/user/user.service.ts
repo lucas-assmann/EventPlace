@@ -76,6 +76,7 @@ export class UserService {
             city: response.localidade,
             street,
             number: createUserDto.number,
+            complement: createUserDto.complement || null,
             neighborhood,
           },
         },
@@ -227,14 +228,26 @@ export class UserService {
           city: response.localidade,
           street: response.logradouro || currentAddress?.street || '',
           number: updateUserDto.number ?? currentAddress?.number ?? '',
+          complement:
+            updateUserDto.complement !== undefined
+              ? updateUserDto.complement || null
+              : (currentAddress?.complement ?? null),
           neighborhood: response.bairro || currentAddress?.neighborhood || '',
         },
       };
-    } else if (updateUserDto.number && currentAddress) {
+    } else if (
+      currentAddress &&
+      (updateUserDto.number || updateUserDto.complement !== undefined)
+    ) {
       localization = {
         update: {
           where: { id: currentAddress.id },
-          data: { number: updateUserDto.number },
+          data: {
+            ...(updateUserDto.number ? { number: updateUserDto.number } : {}),
+            ...(updateUserDto.complement !== undefined
+              ? { complement: updateUserDto.complement || null }
+              : {}),
+          },
         },
       };
     }
