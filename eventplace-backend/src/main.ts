@@ -5,8 +5,11 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(
+    // transform: o corpo vira a classe do DTO, então os decorators de
+    // conversão rodam e as datas chegam como Date, e não como texto.
     new ValidationPipe({
       whitelist: true,
+      transform: true,
     }),
   );
   app.enableCors({
