@@ -12,6 +12,7 @@ interface TicketEmailData {
   eventName: string;
   day: string;
   price: number;
+  entryCode: string;
 }
 
 // Os dados entram no HTML do e-mail como texto, nunca como marcação.
@@ -161,15 +162,15 @@ export class EmailService {
   }
 
   async sendTicketEmail(data: TicketEmailData) {
-    const { email, title, ticketType, eventName, day, price } = data;
+    const { email, title, ticketType, eventName, day, price, entryCode } = data;
     await this.deliver(
       {
         from: this.configService.get('GMAIL_USER'),
         to: email,
         subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
-        html: `<p>Olá, ${escapeHtml(title)}!</p><p>A compra do ingresso ${escapeHtml(ticketType)} no valor de R$ ${price.toFixed(2)} do evento ${escapeHtml(eventName)} no dia ${escapeHtml(day)} foi efetuada com sucesso!</p>`,
+        html: `<p>Olá, ${escapeHtml(title)}!</p><p>A compra do ingresso ${escapeHtml(ticketType)} no valor de R$ ${price.toFixed(2)} do evento ${escapeHtml(eventName)} no dia ${escapeHtml(day)} foi efetuada com sucesso!</p><p>Código de entrada: <strong>${escapeHtml(entryCode)}</strong>. Mostre esse código na portaria.</p>`,
       },
-      `ingresso ${ticketType} de ${eventName} confirmado`,
+      `ingresso ${ticketType} de ${eventName} confirmado, código de entrada ${entryCode}`,
     );
   }
 }

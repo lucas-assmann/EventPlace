@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Badge } from '../ui/badge'
 import { TypographyP } from '../ui/typography'
 
-export function TicketCard({ ticketType, status, createdAt }: TicketTypeDTO) {
+export function TicketCard({ id, ticketType, status, createdAt, entryCode, entryStatus }: TicketTypeDTO) {
   const navigate = useNavigate();
 
   return (
@@ -18,6 +18,25 @@ export function TicketCard({ ticketType, status, createdAt }: TicketTypeDTO) {
         <div className="flex flex-col gap-0.5">
           <TypographyP className="text-sm font-semibold text-white">{ticketType.name}</TypographyP>
           <TypographyP className="text-xs text-white/40">{ticketType.event.title}</TypographyP>
+          {status === "CONFIRMED" && (
+            <TypographyP className="mt-1 text-xs text-white/60">
+              Código de entrada:{" "}
+              <span className="font-mono text-sm font-semibold tracking-wider text-purple-300">{entryCode}</span>
+              {entryStatus === "ENTERED" && <span className="ml-2 text-white/40">(já usado)</span>}
+            </TypographyP>
+          )}
+          {status === "PENDING" && (
+            <button
+              type="button"
+              className="mt-1 w-fit cursor-pointer text-xs font-semibold text-amber-300 underline-offset-2 hover:underline"
+              onClick={(event) => {
+                event.stopPropagation()
+                navigate(`/payment/${id}`)
+              }}
+            >
+              Pagar agora
+            </button>
+          )}
         </div>
       </div>
 
@@ -33,8 +52,8 @@ export function TicketCard({ ticketType, status, createdAt }: TicketTypeDTO) {
           <TypographyP className="text-xs text-white/60">{new Date(createdAt).toLocaleDateString('pt-BR')}</TypographyP>
         </div>
 
-        <div className="hidden flex-col items-end gap-0.5 sm:flex">
-          <TypographyP className="text-[10px] uppercase tracking-widest text-white/30">Status</TypographyP>
+        <div className="flex flex-col items-end gap-0.5">
+          <TypographyP className="hidden text-[10px] uppercase tracking-widest text-white/30 sm:block">Status</TypographyP>
           <Badge
             variant={
               status === "CONFIRMED"

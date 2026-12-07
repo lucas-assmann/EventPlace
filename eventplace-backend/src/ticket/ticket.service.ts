@@ -162,6 +162,7 @@ export class TicketService {
       eventName: ticketEmailData.ticketType.event.title,
       day: ticketEmailData.ticketType.event.date.toDateString(),
       price: ticketEmailData.ticketType.price.toNumber(),
+      entryCode: ticketEmailData.entryCode,
     });
 
     return 'Pagamento confirmado. O ingresso foi enviado para o seu e-mail.';

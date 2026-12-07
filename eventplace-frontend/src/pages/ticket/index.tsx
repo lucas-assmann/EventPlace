@@ -20,6 +20,13 @@ export function TicketsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [entryFilter, setEntryFilter] = useState("ALL");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  // Espera a pessoa parar de digitar antes de buscar.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     let ignore = false;
@@ -30,8 +37,8 @@ export function TicketsPage() {
       try {
         const params = new URLSearchParams();
 
-        if (search)
-          params.append("q", search);
+        if (debouncedSearch)
+          params.append("q", debouncedSearch);
 
         if (statusFilter !== "ALL")
           params.append("status", statusFilter);
@@ -60,7 +67,7 @@ export function TicketsPage() {
     return () => {
       ignore = true;
     };
-  }, [search, statusFilter, entryFilter]);
+  }, [debouncedSearch, statusFilter, entryFilter]);
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
