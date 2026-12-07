@@ -21,6 +21,7 @@ export class AuthService {
   ): Promise<{ acess_token: string }> {
     const user = await this.prisma.user.findUnique({
       where: { email: createAuthDto.email },
+      omit: { password: false },
     });
 
     if (!user) {

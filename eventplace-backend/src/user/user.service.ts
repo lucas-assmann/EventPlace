@@ -179,7 +179,7 @@ export class UserService {
   async updatePassword(id: string, password: string, oldPasswordUser: string) {
     const oldPasswordDB = await this.prisma.user.findUnique({
       where: { id },
-      select: { password: true },
+      omit: { password: false },
     });
 
     if (!oldPasswordDB) {
