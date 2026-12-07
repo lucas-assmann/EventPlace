@@ -25,10 +25,7 @@ import {
   User_age,
 } from './../../generated/prisma/enums';
 import { CreateTicketDto } from './dto/create-ticket.dto';
-import {
-  releaseExpiredReservations,
-  reservationCutoff,
-} from './reservation';
+import { releaseExpiredReservations, reservationCutoff } from './reservation';
 import { Prisma } from 'generated/prisma/client';
 
 @Injectable()
