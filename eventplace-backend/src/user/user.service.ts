@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { verify } from '@node-rs/argon2';
 import { EmailService } from 'src/utils/email';
 import { GetCep } from 'src/utils/get.cep.utils';
@@ -146,6 +146,30 @@ export class UserService {
       throw new EmailOrCodeInvalidException();
     }
 
+    if (user.newEmail) {
+      const emailTaken = await this.prisma.user.findFirst({
+        where: { email: user.newEmail, NOT: { id: user.userId } },
+      });
+
+      if (emailTaken) {
+        await this.prisma.user_verification.delete({ where: { id: user.id } });
+        throw new UserAlreadyExistsException();
+      }
+
+      // Troca o e-mail e encerra todas as sessões: quem estava logado
+      // entra de novo com o e-mail novo.
+      await this.prisma.$transaction([
+        this.prisma.user.update({
+          where: { id: user.userId },
+          data: { email: user.newEmail, isVerified: true },
+        }),
+        this.prisma.sessionList.deleteMany({ where: { userId: user.userId } }),
+        this.prisma.user_verification.delete({ where: { id: user.id } }),
+      ]);
+
+      return 'Email alterado com sucesso! Entre de novo com o novo email.';
+    }
+
     await this.prisma.user.update({
       where: { id: user.userId },
       data: { isVerified: true },
@@ -179,7 +203,6 @@ export class UserService {
       data: {
         name: updateUserDto.name,
         username: updateUserDto.username,
-        email: updateUserDto.email,
         birthDate: updateUserDto.birthDate,
         avatar: updateUserDto.avatar,
         cep: updateUserDto.cep,
@@ -188,6 +211,35 @@ export class UserService {
     });
 
     return `Usuário atualizado com sucesso!`;
+  }
+
+  // Troca de e-mail: confere a senha, guarda o e-mail novo como pendente e
+  // manda o link para ele. O e-mail só muda quando o link é confirmado.
+  async requestEmailChange(id: string, newEmail: string, password: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      omit: { password: false },
+    });
+
+    if (!user || !(await verify(user.password, password))) {
+      throw new InvalidPasswordException();
+    }
+
+    const email = newEmail.trim();
+
+    if (email === user.email) {
+      throw new BadRequestException('Este já é o seu email.');
+    }
+
+    const emailTaken = await this.prisma.user.findUnique({ where: { email } });
+
+    if (emailTaken) {
+      throw new UserAlreadyExistsException();
+    }
+
+    await this.email.sendEmail(user.email, user.id, email);
+
+    return 'Enviamos um link de confirmação para o novo email.';
   }
 
   async findByEmail(email: string) {

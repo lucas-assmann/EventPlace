@@ -11,13 +11,17 @@ export function EmailVerified() {
   const [status, setStatus] = useState<"loading" | "success" | "error">(
     code ? "loading" : "error"
   )
+  const [successMessage, setSuccessMessage] = useState("Email verificado com sucesso!")
 
   useEffect(() => {
     if (!code) return
 
     api
       .get("/user/verify", { params: { code } })
-      .then(() => setStatus("success"))
+      .then((response) => {
+        if (typeof response.data === "string") setSuccessMessage(response.data)
+        setStatus("success")
+      })
       .catch(() => setStatus("error"))
   }, [code])
 
@@ -64,7 +68,7 @@ export function EmailVerified() {
 
             <div className="space-y-2">
               <TypographyH2 className="border-none p-0 text-lg font-semibold leading-tight text-violet-50">
-                Email verificado com sucesso!
+                {successMessage}
               </TypographyH2>
 
               <TypographyP className="text-sm leading-6 text-zinc-200/90">

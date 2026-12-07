@@ -50,6 +50,8 @@ model user_verification {
   userId    String
   createdAt DateTime @default(now())
   code      String   @unique
+  // Preenchido na troca de e-mail: ao confirmar, o e-mail do usuário vira este.
+  newEmail  String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 

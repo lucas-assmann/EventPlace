@@ -54,7 +54,9 @@ export class EmailService {
     await this.transporter.sendMail(options);
   }
 
-  async sendEmail(email: string, userId: string) {
+  // Sem newEmail: verificação do cadastro, enviada para `email`.
+  // Com newEmail: troca de e-mail, enviada para o e-mail novo.
+  async sendEmail(email: string, userId: string, newEmail?: string) {
     const code = randomBytes(32).toString('hex');
 
     await this.prisma.user_verification.deleteMany({ where: { userId } });
@@ -62,6 +64,7 @@ export class EmailService {
       data: {
         code,
         userId,
+        newEmail,
       },
     });
 
@@ -72,8 +75,8 @@ export class EmailService {
     await this.deliver(
       {
         from: this.configService.get('GMAIL_USER'),
-        to: email,
-        subject: 'Verificação de email',
+        to: newEmail ?? email,
+        subject: newEmail ? 'Confirme seu novo email' : 'Verificação de email',
         html: `
         <!DOCTYPE html>
         <html lang="pt-BR">

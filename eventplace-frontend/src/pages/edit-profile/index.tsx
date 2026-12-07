@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import api from '@/lib/api'
 import { profileSchema, type ProfileFormData } from '@/schema/profile-schema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { KeyRound, MapPin, User } from 'lucide-react'
+import { KeyRound, Mail, MapPin, User } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -15,7 +15,28 @@ export function EditProfile() {
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [newEmail, setNewEmail] = useState('')
+  const [emailPassword, setEmailPassword] = useState('')
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [emailMessage, setEmailMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const navigate = useNavigate()
+
+  async function handleChangeEmail() {
+    try {
+      setEmailLoading(true)
+      setEmailMessage(null)
+      const response = await api.put('/user/email', { email: newEmail, password: emailPassword })
+      setEmailMessage({ ok: true, text: `${response.data} Confira a caixa de entrada de ${newEmail}.` })
+      setNewEmail('')
+      setEmailPassword('')
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } }
+      const message = error.response?.data?.message
+      setEmailMessage({ ok: false, text: (Array.isArray(message) ? message[0] : message) ?? 'Erro ao trocar o email.' })
+    } finally {
+      setEmailLoading(false)
+    }
+  }
 
   const {
     register,
@@ -50,8 +71,10 @@ export function EditProfile() {
       setLoading(true)
       setError(null)
 
+      // O email tem uma troca própria, com confirmação pelo novo endereço.
       const payload = {
         ...data,
+        email: undefined,
         avatar: data.avatar?.trim() ? data.avatar : undefined,
       }
 
@@ -103,8 +126,8 @@ export function EditProfile() {
 
             <div>
               <Label className="text-white/60">Email</Label>
-              <Input type="email" {...register('email')} placeholder="email@exemplo.com" className="mt-1 bg-black border-white/15 text-white" />
-              {errors.email && <span className="text-xs text-red-400">{errors.email.message}</span>}
+              <Input type="email" readOnly {...register('email')} className="mt-1 bg-black border-white/15 text-white/60" />
+              <p className="mt-1 text-xs text-white/40">Para trocar, use a seção "Trocar email" abaixo.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -145,6 +168,38 @@ export function EditProfile() {
                 {errors.number && <span className="text-xs text-red-400">{errors.number.message}</span>}
               </div>
             </div>
+          </section>
+
+          <section className="flex flex-col gap-3 rounded-2xl border border-white/7 bg-zinc-900 p-5">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+              <Mail className="h-4 w-4 text-purple-400" />
+              Trocar email
+            </h2>
+            <p className="text-sm text-white/40">
+              Enviamos um link para o novo email. A troca só vale depois que você confirmar por ele.
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-white/60">Novo email</Label>
+                <Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="novo@exemplo.com" className="mt-1 bg-black border-white/15 text-white" />
+              </div>
+              <div>
+                <Label className="text-white/60">Senha atual</Label>
+                <Input type="password" value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} className="mt-1 bg-black border-white/15 text-white" />
+              </div>
+            </div>
+            {emailMessage && (
+              <p className={emailMessage.ok ? 'text-sm text-green-400' : 'text-sm text-red-400'}>{emailMessage.text}</p>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={emailLoading || !newEmail || !emailPassword}
+              onClick={handleChangeEmail}
+              className="w-fit border-purple-500/40 bg-purple-500/10 text-xs text-purple-400 hover:bg-purple-500/25 hover:text-white cursor-pointer"
+            >
+              {emailLoading ? 'Enviando...' : 'Enviar link de confirmação'}
+            </Button>
           </section>
 
           <section className="flex flex-col gap-3 rounded-2xl border border-white/7 bg-zinc-900 p-5">
