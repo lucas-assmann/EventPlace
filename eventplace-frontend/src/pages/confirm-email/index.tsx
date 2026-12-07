@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { TypographyH2, TypographyP } from "@/components/ui/typography"
 import api from "@/lib/api"
 import { CheckCircle, Loader2, XCircle } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 
 export function EmailVerified() {
@@ -13,8 +13,13 @@ export function EmailVerified() {
   )
   const [successMessage, setSuccessMessage] = useState("Email verificado com sucesso!")
 
+  // O link vale uma vez só: a trava impede a segunda chamada (o StrictMode
+  // roda o efeito duas vezes em desenvolvimento).
+  const requested = useRef(false)
+
   useEffect(() => {
-    if (!code) return
+    if (!code || requested.current) return
+    requested.current = true
 
     api
       .get("/user/verify", { params: { code } })
