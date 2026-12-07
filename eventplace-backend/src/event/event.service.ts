@@ -244,8 +244,10 @@ export class EventService {
     }
 
     // CEP e número ficam no endereço do evento, não na tabela de eventos.
+    // O ViaCEP só é consultado quando o CEP muda: reenviar o mesmo CEP
+    // (a tela de edição manda o formulário inteiro) não recria o endereço.
     let localization: Prisma.EventUpdateInput['localization'];
-    if (cep) {
+    if (cep && cep !== current.cep) {
       const response = await this.getCep.getCep(cep);
       localization = {
         deleteMany: {},
