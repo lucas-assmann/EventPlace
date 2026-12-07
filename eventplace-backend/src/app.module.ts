@@ -9,7 +9,6 @@ import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { EventModule } from './event/event.module';
 import { PrismaModule } from './prisma.module';
-import { PrismaService } from './prisma.service';
 import { UserModule } from './user/user.module';
 import { TicketModule } from './ticket/ticket.module';
 import { RatingModule } from './rating/rating.module';
@@ -29,7 +28,6 @@ import { RatingModule } from './rating/rating.module';
   controllers: [AppController],
   providers: [
     AppService,
-    PrismaService,
     {
       provide: 'APP_GUARD',
       useClass: AuthGuard,
