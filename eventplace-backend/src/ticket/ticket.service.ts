@@ -87,8 +87,8 @@ export class TicketService {
     return buyTicket;
   }
 
-  async generateQRCode(ticketId: string) {
-    const qrcode = await this.qr.generate(ticketId);
+  async generateQRCode(ticketId: string, userId: string) {
+    const qrcode = await this.qr.generate(ticketId, userId);
 
     return qrcode;
   }
@@ -98,6 +98,7 @@ export class TicketService {
       where: {
         paymentCode: code,
         userId,
+        status: 'PENDING',
       },
     });
 
@@ -105,9 +106,9 @@ export class TicketService {
       throw new NotExistTicket();
     }
 
-    await this.prisma.ticket.updateMany({
+    await this.prisma.ticket.update({
       where: {
-        paymentCode: code,
+        id: ticket.id,
       },
       data: {
         status: 'CONFIRMED',

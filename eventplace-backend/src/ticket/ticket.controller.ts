@@ -34,8 +34,11 @@ export class TicketController {
   }
 
   @Get('qrcode/generate/:ticketId')
-  generateQRCode(@Param('ticketId') ticketId: string) {
-    return this.ticketService.generateQRCode(ticketId);
+  generateQRCode(
+    @Param('ticketId') ticketId: string,
+    @Req() request: AuthRequest,
+  ) {
+    return this.ticketService.generateQRCode(ticketId, request.user.id);
   }
 
   @Get('payment/confirm')
