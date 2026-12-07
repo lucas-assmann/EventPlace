@@ -14,6 +14,7 @@ export function EventPage() {
   const navigate = useNavigate()
 
   const [event, setEvent] = useState<EventDTO | null>(null)
+  const [bannerFailed, setBannerFailed] = useState(false)
 
   useEffect(() => {
     api.get(`/event/${id}`).then(response => setEvent(response.data))
@@ -29,8 +30,13 @@ export function EventPage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-white">
-      {event.banner ? (
-        <img src={event.banner} alt={event.title} className="h-50 w-full object-cover" />
+      {event.banner && !bannerFailed ? (
+        <img
+          src={event.banner}
+          alt={event.title}
+          onError={() => setBannerFailed(true)}
+          className="h-50 w-full object-cover"
+        />
       ) : (
         <div className="flex h-55 w-full items-center justify-center bg-linear-to-br from-zinc-900 to-purple-950/50">
           <Ticket className="h-12 w-12 text-purple-400/30" />

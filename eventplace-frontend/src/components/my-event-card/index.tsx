@@ -42,6 +42,7 @@ export function MyEventCard({
   const [openStart, setOpenStart] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [openFinish, setOpenFinish] = useState(false);
+  const [bannerFailed, setBannerFailed] = useState(false);
 
   const availableTickets =
     ticketType?.reduce((acc, ticket) => acc + ticket.quantity, 0) ?? 0;
@@ -55,10 +56,11 @@ export function MyEventCard({
         : "border-white/7 bg-zinc-950 hover:-translate-y-0.5 hover:border-purple-500/40"
         }`}
     >
-      {banner ? (
+      {banner && !bannerFailed ? (
         <img
           src={banner}
           alt={title}
+          onError={() => setBannerFailed(true)}
           className={`h-48 w-full object-cover transition-all duration-300 ${isFinished ? "brightness-50 grayscale" : ""
             }`}
         />

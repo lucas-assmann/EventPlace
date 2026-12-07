@@ -1,10 +1,14 @@
 import type { EventDTO } from '@/interface/event-interface'
 import { ArrowRight, Calendar, MapPin, Star, Ticket, User } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../ui/badge'
 import { TypographyP } from '../ui/typography'
 
 export function EventCard({ id, title, appropriate_age, localization, date, ticketType, banner, user, max_person_quantity, status }: EventDTO) {
+  // Um link de banner quebrado cai na mesma arte de quando não há banner.
+  const [bannerFailed, setBannerFailed] = useState(false)
+
 
   const totalTickets = ticketType?.reduce(
     (acc, ticket) => acc + ticket.quantity,
@@ -14,10 +18,11 @@ export function EventCard({ id, title, appropriate_age, localization, date, tick
   return (
     <Link to={`/event/${id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-white/7 bg-zinc-950 transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-500/40 cursor-pointer">
       <div className="group flex flex-col overflow-hidden rounded-2xl border border-white/7 bg-zinc-950 ">
-        {banner ? (
+        {banner && !bannerFailed ? (
           <img
             src={banner}
             alt={title}
+            onError={() => setBannerFailed(true)}
             className="h-48 w-full object-cover"
           />
         ) : (

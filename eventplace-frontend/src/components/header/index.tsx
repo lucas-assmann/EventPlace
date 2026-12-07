@@ -6,6 +6,12 @@ import api from '@/lib/api'
 import { CalendarDays, MapPin, Menu, PlusCircle, Search, Ticket } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
 import { DropdownAvatar } from '../dropdown-avatar'
 import { Logo } from '../logo'
 
@@ -49,7 +55,7 @@ export function Header() {
       <div className="max-w-7xl flex items-center gap-4 justify-around w-full">
         <Logo />
 
-        <form onSubmit={handleBuscar} className="relative hidden flex-1 sm:block max-w-2xl">
+        <form onSubmit={handleBuscar} className="relative hidden flex-1 md:block max-w-2xl">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30 lg:width-full" />
           <Input
             value={busca}
@@ -60,6 +66,7 @@ export function Header() {
         </form>
 
         <div className="flex items-center gap-4">
+          <nav className="hidden items-center gap-4 md:flex">
           <Button
             asChild
             variant="ghost"
@@ -94,7 +101,7 @@ export function Header() {
             asChild
             variant="ghost"
             size="sm"
-            className={pathname === '/locais'
+            className={pathname === '/local'
               ? 'text-purple-400 bg-purple-500/10 hover:bg-purple-500/15 hover:text-purple-300'
               : 'text-white/60 hover:text-white hover:bg-white/6'
             }
@@ -109,7 +116,7 @@ export function Header() {
             asChild
             variant="outline"
             size="sm"
-            className="hidden border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-purple-300 sm:flex"
+            className="flex border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-purple-300"
           >
             <Link to="/ticket">
               <Ticket className="h-4 w-4" />
@@ -122,7 +129,8 @@ export function Header() {
             </Link>
           </Button>
 
-          <div className="hidden h-5 w-px bg-white/10 sm:block" />
+          <div className="h-5 w-px bg-white/10" />
+          </nav>
 
           <DropdownAvatar>
             <Avatar className="border-white/10 bg-white/5 cursor-pointer">
@@ -139,9 +147,32 @@ export function Header() {
               )}
             </Avatar>
           </DropdownAvatar>
-          <Button variant="ghost" size="icon" className="text-white/60 sm:hidden">
-            <Menu className="h-5 w-5" />
-          </Button>
+          {/* No celular, os links ficam neste menu. */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="cursor-pointer text-white/60 md:hidden" aria-label="Abrir menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 bg-black text-white">
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/eventos')}>
+                <Search className="h-4 w-4" />
+                Buscar eventos
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/new-event')}>
+                <PlusCircle className="h-4 w-4" />
+                Criar evento
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/local')}>
+                <MapPin className="h-4 w-4" />
+                Locais
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/ticket')}>
+                <Ticket className="h-4 w-4" />
+                Ingressos{ticketsCount > 0 ? ` (${ticketsCount})` : ''}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
