@@ -118,6 +118,7 @@ export function NewEvent() {
                   <option value="ADULT">Adulto (18+)</option>
                   <option value="EVERYONE">Livre</option>
                 </select>
+                {errors.appropriate_age && <span className="text-xs text-red-400">{errors.appropriate_age.message}</span>}
               </div>
 
               <div>

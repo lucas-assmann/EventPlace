@@ -15,7 +15,7 @@ export const eventSchema = z.object({
     .max(15, "Celular inválido"),
   banner: z.string().optional(),
   date: z.string().min(1, "Data obrigatória"),
-  appropriate_age: z.enum(["ADULT", "CHILD"]),
+  appropriate_age: z.enum(["ADULT", "EVERYONE"], "Escolha a classificação"),
   max_person_quantity: z.coerce.number().min(1),
   cep: z.string().length(8, "CEP deve ter 8 dígitos"),
   number: z.string().min(1),
@@ -24,6 +24,19 @@ export const eventSchema = z.object({
   ticketType: z
     .array(ticketTypeSchema)
     .min(1, "Adicione ao menos um tipo de ingresso"),
-});
+})
+  .refine((data) => !data.date || !data.endAt || data.endAt > data.date, {
+    message: "O término precisa ser depois do início",
+    path: ["endAt"],
+  })
+  .refine(
+    (data) =>
+      data.ticketType.reduce((total, type) => total + Number(type.quantity), 0) <=
+      Number(data.max_person_quantity),
+    {
+      message: "A soma dos ingressos passa da capacidade máxima",
+      path: ["max_person_quantity"],
+    },
+  );
 
 export type EventFormData = z.input<typeof eventSchema>;
