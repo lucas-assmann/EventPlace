@@ -9,7 +9,7 @@ import {
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { EmailService } from 'src/utils/email';
-import { entryCode } from 'src/utils/entry-code.utils';
+import { generateEntryCode } from 'src/utils/entry-code.utils';
 import { generateQRCode } from 'src/utils/qr.generator';
 import {
   Appropriate_age,
@@ -49,10 +49,6 @@ export class TicketService {
       throw new NotExistTicket();
     }
 
-    if (userTicket.quantity === 0) {
-      throw new EnoughTicket();
-    }
-
     if (userTicket.event.appropriate_age === Appropriate_age.ADULT) {
       const user = await this.prisma.user.findUnique({
         where: {
@@ -65,26 +61,34 @@ export class TicketService {
       }
     }
 
-    const buyTicket = await this.prisma.ticket.create({
-      data: {
-        ticketTypeId: createTicketDto.ticketTypeId,
-        userId,
-        entryCode: entryCode,
-      },
-    });
-
-    await this.prisma.ticketType.update({
-      where: {
-        id: createTicketDto.ticketTypeId,
-      },
-      data: {
-        quantity: {
-          decrement: 1,
+    // O estoque desce na mesma operação que confere se ainda há ingresso,
+    // dentro de uma transação: duas compras ao mesmo tempo não vendem o
+    // mesmo último ingresso.
+    return this.prisma.$transaction(async (tx) => {
+      const reserved = await tx.ticketType.updateMany({
+        where: {
+          id: createTicketDto.ticketTypeId,
+          quantity: { gt: 0 },
         },
-      },
-    });
+        data: {
+          quantity: {
+            decrement: 1,
+          },
+        },
+      });
 
-    return buyTicket;
+      if (reserved.count === 0) {
+        throw new EnoughTicket();
+      }
+
+      return tx.ticket.create({
+        data: {
+          ticketTypeId: createTicketDto.ticketTypeId,
+          userId,
+          entryCode: generateEntryCode(),
+        },
+      });
+    });
   }
 
   async generateQRCode(ticketId: string, userId: string) {
@@ -112,17 +116,6 @@ export class TicketService {
       },
       data: {
         status: 'CONFIRMED',
-      },
-    });
-
-    await this.prisma.ticketType.update({
-      where: {
-        id: ticket.ticketTypeId,
-      },
-      data: {
-        quantity: {
-          increment: 1,
-        },
       },
     });
 
@@ -199,9 +192,7 @@ export class TicketService {
     }
 
     const allUserTicket = await this.prisma.ticket.findMany({
-      where: {
-        userId,
-      },
+      where,
       include: {
         ticketType: {
           include: {
