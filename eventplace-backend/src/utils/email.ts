@@ -14,6 +14,16 @@ interface TicketEmailData {
   price: number;
 }
 
+// Os dados entram no HTML do e-mail como texto, nunca como marcação.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Injectable()
 export class EmailService {
   private transporter: Transporter;
@@ -157,7 +167,7 @@ export class EmailService {
         from: this.configService.get('GMAIL_USER'),
         to: email,
         subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
-        html: `<p>Olá, ${title}!</p><p>A compra do ingresso ${ticketType} no valor de R$ ${price.toFixed(2)} do evento ${eventName} no dia ${day} foi efetuada com sucesso!</p>`,
+        html: `<p>Olá, ${escapeHtml(title)}!</p><p>A compra do ingresso ${escapeHtml(ticketType)} no valor de R$ ${price.toFixed(2)} do evento ${escapeHtml(eventName)} no dia ${escapeHtml(day)} foi efetuada com sucesso!</p>`,
       },
       `ingresso ${ticketType} de ${eventName} confirmado`,
     );
