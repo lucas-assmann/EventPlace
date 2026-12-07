@@ -46,17 +46,11 @@ export class RatingService {
         userId,
         status: Status_Ticket.CONFIRMED,
         entryStatus: EntryStatus.ENTERED,
-      },
-      include: {
-        ticketType: true,
+        ticketType: { eventId },
       },
     });
 
     if (!ticket) {
-      return { canRate: false };
-    }
-
-    if (ticket.ticketType.eventId !== eventId) {
       return { canRate: false };
     }
 
