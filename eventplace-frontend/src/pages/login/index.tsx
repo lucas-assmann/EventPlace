@@ -79,7 +79,7 @@ export function Login() {
 
         <div className="w-full max-w-97.5 text-left">
           <TypographyH2 className="mb-4 border-0 p-0 text-4xl font-semibold leading-tight tracking-tight text-white">
-            Bem Vindo de volta!
+            Bem-vindo de volta!
           </TypographyH2>
           <TypographyMuted className="max-w-sm text-sm leading-6 text-white/60">
             Faça login no EventPlace e continue descobrindo eventos perfeitos para sua próxima noite incrível.

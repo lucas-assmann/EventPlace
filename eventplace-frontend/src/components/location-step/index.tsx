@@ -78,17 +78,6 @@ export function LocationStep({ onNext }: Props) {
         </div>
       </div>
 
-      <div>
-        <LoginField
-          id="complement"
-          label="Complemento"
-          type="text"
-          placeholder="Complemento"
-          {...register('complement')}
-        />
-        {errors.complement && <span className="text-sm text-red-400">{errors.complement.message}</span>}
-      </div>
-
       <Button
         type="submit"
         variant="outline"

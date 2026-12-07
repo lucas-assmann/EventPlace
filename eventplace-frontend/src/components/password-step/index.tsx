@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { passwordSchema, type PasswordData } from '@/schema/password-schema'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff, MailCheck, ShieldAlert } from 'lucide-react'
+import { CircleCheck, Eye, EyeOff, MailCheck, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 import { DialogDemo } from '../dialog'
 import { TypographyP } from '../ui/typography'
@@ -19,9 +19,12 @@ interface Props {
 
 export function PasswordStep({ onNext, open, onOpenChange, dialogError }: Props) {
   const [showPassword, setShowPassword] = useState(false)
-  const { register, handleSubmit, formState: { errors } } = useForm<PasswordData>({
+  const { register, handleSubmit, control, formState: { errors } } = useForm<PasswordData>({
     resolver: zodResolver(passwordSchema),
   })
+
+  const password = useWatch({ control, name: 'password' }) ?? ''
+  const hasMinLength = password.length >= 6
 
   const handleSubmitData = (data: PasswordData) => {
     localStorage.setItem('pendingEmail', data.email)
@@ -64,12 +67,13 @@ export function PasswordStep({ onNext, open, onOpenChange, dialogError }: Props)
 
         <Label className="mt-2 flex flex-col items-start gap-1 text-[0.82rem] text-white/70">
           <p className="flex items-center gap-1">
-            <ShieldAlert className="text-red-700" />
+            {hasMinLength
+              ? <CircleCheck className="text-emerald-500" />
+              : <ShieldAlert className="text-red-700" />}
             A senha deve conter no mínimo 6 caracteres.
           </p>
-          <p className="flex items-center gap-1">
-            <ShieldAlert className="text-red-700" />
-            Lembre-se sempre de colocar uma senha forte.
+          <p className="flex items-center gap-1 text-white/50">
+            Dica: misture letras, números e símbolos.
           </p>
         </Label>
       </div>
@@ -86,7 +90,7 @@ export function PasswordStep({ onNext, open, onOpenChange, dialogError }: Props)
         open={open}
         onOpenChange={onOpenChange}
         title={dialogError ? 'Erro ao criar conta no EventPlace' : 'Conta Criada 🎆'}
-        description={dialogError || 'Sua conta foi criada com sucesso!'}
+        description={dialogError || 'Enviamos um link de confirmação para o seu e-mail. Abra o link para ativar a conta.'}
         variant={dialogError ? 'error' : 'success'}
         link={dialogError ? undefined : '/verify-code'}
         text={dialogError ? undefined : 'Ok'}

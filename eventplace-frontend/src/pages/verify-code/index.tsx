@@ -47,7 +47,7 @@ export function VerifyCode() {
                 Verifique seu email
               </TypographyH2>
               <TypographyP className="text-sm leading-6 text-zinc-200/90">
-                Enviamos um link de verificação para o seu email. Confirme o código para continuar.
+                Enviamos um link de confirmação para o seu e-mail. Abra o link e depois clique em "Já confirmei".
               </TypographyP>
               {error && (
                 <TypographyP className="text-sm text-red-400">{error}</TypographyP>
@@ -63,7 +63,7 @@ export function VerifyCode() {
               className="h-10 rounded-xl border border-violet-400/25 bg-white text-black hover:bg-white/70 cursor-pointer"
               onClick={handleVerifyCode}
             >
-              {loading ? 'Verificando...' : 'Verificar'}
+              {loading ? 'Conferindo...' : 'Já confirmei'}
             </Button>
           </div>
         </div>

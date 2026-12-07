@@ -107,7 +107,7 @@ export function Register() {
             </div>
 
             <TypographyH2 className="mb-4 border-0 p-0 font-semibold leading-tight tracking-tight text-white">
-              Bem Vindo ao{' '}
+              Bem-vindo ao{' '}
               <TypographyP className="text-[#7C3AE0] text-3xl font-bold">EventPlace</TypographyP>
             </TypographyH2>
             <TypographyMuted className="mx-auto max-w-lg text-sm leading-6 text-white/70">

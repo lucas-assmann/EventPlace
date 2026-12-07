@@ -3,10 +3,11 @@ import { TypographyH2, TypographyP } from "@/components/ui/typography"
 import api from "@/lib/api"
 import { CheckCircle, Loader2, XCircle } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 export function EmailVerified() {
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const code = searchParams.get("code")
   const [status, setStatus] = useState<"loading" | "success" | "error">(
     code ? "loading" : "error"
@@ -77,8 +78,7 @@ export function EmailVerified() {
               </TypographyH2>
 
               <TypographyP className="text-sm leading-6 text-zinc-200/90">
-                Sua conta foi confirmada. Você pode fechar esta página e voltar
-                para a aba anterior para continuar utilizando a plataforma.
+                Sua conta foi confirmada. Agora é só entrar.
               </TypographyP>
             </div>
           </div>
@@ -87,9 +87,9 @@ export function EmailVerified() {
             <Button
               type="button"
               className="h-10 rounded-xl border border-violet-400/25 bg-white text-black hover:bg-white/70 cursor-pointer"
-              onClick={() => window.close()}
+              onClick={() => navigate('/login')}
             >
-              Fechar página
+              Ir para o login
             </Button>
           </div>
         </div>
