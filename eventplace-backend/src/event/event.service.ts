@@ -45,10 +45,16 @@ export class EventService {
       throw new EventAlreadyExistsException();
     }
 
+    // O ValidationPipe não transforma o corpo (transform: false), então as
+    // datas chegam como texto e precisam virar Date antes da comparação.
+    const startDate = new Date(createEventDto.date);
+    const endDate = new Date(createEventDto.endAt);
     if (
-      createEventDto.date < new Date() ||
-      createEventDto.endAt < new Date() ||
-      createEventDto.date > createEventDto.endAt
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime()) ||
+      startDate < new Date() ||
+      endDate < new Date() ||
+      startDate > endDate
     ) {
       throw new DateInvalidException();
     }
@@ -152,13 +158,51 @@ export class EventService {
 
   async update(id: string, updateEventDto: UpdateEventDto, userId: string) {
     await this.findOwnedEvent(id, userId);
+    const current = await this.prisma.event.findUniqueOrThrow({
+      where: { id },
+      include: { localization: true },
+    });
 
-    const { artistIds, ...eventData } = updateEventDto;
+    const { artistIds, cep, number, ...eventData } = updateEventDto;
+
+    const newDate = eventData.date ? new Date(eventData.date) : undefined;
+    const newEndAt = eventData.endAt ? new Date(eventData.endAt) : undefined;
+    const date = newDate ?? current.date;
+    const endAt = newEndAt ?? current.endAt;
+    if (
+      Number.isNaN(date.getTime()) ||
+      Number.isNaN(endAt.getTime()) ||
+      (newDate && newDate < new Date()) ||
+      (newEndAt && newEndAt < new Date()) ||
+      date > endAt
+    ) {
+      throw new DateInvalidException();
+    }
+
+    // CEP e número ficam no endereço do evento, não na tabela de eventos.
+    let localization: Prisma.EventUpdateInput['localization'];
+    if (cep) {
+      const response = await this.getCep.getCep(cep);
+      localization = {
+        deleteMany: {},
+        create: {
+          state: response.estado,
+          city: response.localidade,
+          street: response.logradouro,
+          number: number ?? current.localization[0]?.number ?? '',
+          neighborhood: response.bairro,
+        },
+      };
+    } else if (number) {
+      localization = { updateMany: { where: {}, data: { number } } };
+    }
 
     await this.prisma.event.update({
       where: { id },
       data: {
         ...eventData,
+        cep,
+        localization,
         artists: artistIds
           ? {
               deleteMany: {},
