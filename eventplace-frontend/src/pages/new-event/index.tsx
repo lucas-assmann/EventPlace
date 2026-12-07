@@ -198,8 +198,8 @@ export function NewEvent() {
 
             <div className="flex flex-col gap-3">
               {fields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-[1fr_120px_120px_auto] items-end gap-3 rounded-lg border border-white/7 bg-black/40 p-3">
-                  <div>
+                <div key={field.id} className="grid grid-cols-2 items-end gap-3 rounded-lg border border-white/7 bg-black/40 p-3 sm:grid-cols-[1fr_120px_120px_auto]">
+                  <div className="col-span-2 sm:col-span-1">
                     <Label className="text-xs text-white/50">Nome</Label>
                     <Input {...register(`ticketType.${index}.name`)} placeholder="Pista" className="mt-1 bg-black border-white/15 text-white" />
                     {errors.ticketType?.[index]?.name && (

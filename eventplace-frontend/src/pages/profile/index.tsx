@@ -39,8 +39,8 @@ export function Profile() {
       ) : (
         userData && (
           <div key={userData.id}>
-            <div className="flex items-center bg-[#18181b] border-[0.5px] border-[rgba(124,58,237,0.2)] py-6 px-7 rounded-lg justify-between">
-              <div className="flex items-center gap-10">
+            <div className="flex flex-col gap-4 bg-[#18181b] border-[0.5px] border-[rgba(124,58,237,0.2)] py-6 px-7 rounded-lg sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:gap-10 sm:text-left">
                 <Avatar className="border-white/10 bg-white/5 cursor-pointer h-32 w-32 rounded-full border-2">
                   {userData?.avatar ? (
                     <AvatarImage
