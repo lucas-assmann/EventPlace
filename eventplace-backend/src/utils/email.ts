@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { Transporter } from 'nodemailer';
@@ -16,11 +17,18 @@ interface TicketEmailData {
 @Injectable()
 export class EmailService {
   private transporter: Transporter;
+  private readonly logger = new Logger(EmailService.name);
+  private readonly isConfigured: boolean;
 
   constructor(
     private configService: ConfigService,
     private prisma: PrismaService,
   ) {
+    this.isConfigured = Boolean(
+      this.configService.get('GMAIL_USER') &&
+      this.configService.get('GMAIL_APP_PASSWORD'),
+    );
+
     this.transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -30,18 +38,43 @@ export class EmailService {
     });
   }
 
+  // Sem o Gmail configurado (desenvolvimento), o e-mail nao sai e o
+  // conteudo importante aparece no console da API.
+  private async deliver(
+    options: nodemailer.SendMailOptions & { to: string },
+    consoleSummary: string,
+  ) {
+    if (!this.isConfigured) {
+      this.logger.warn(
+        `E-mail nao configurado. Para ${options.to}: ${consoleSummary}`,
+      );
+      return;
+    }
+
+    await this.transporter.sendMail(options);
+  }
+
   async sendEmail(email: string, userId: string) {
-    const code = Math.floor(Math.random() * 10000)
-      .toString()
-      .padStart(4, '0');
+    const code = randomBytes(32).toString('hex');
 
-    const url = `http://localhost:5173/confirm-email?code=${code}`;
+    await this.prisma.user_verification.deleteMany({ where: { userId } });
+    await this.prisma.user_verification.create({
+      data: {
+        code,
+        userId,
+      },
+    });
 
-    await this.transporter.sendMail({
-      from: this.configService.get('GMAIL_USER'),
-      to: email,
-      subject: 'Verificação de email',
-      html: `
+    const frontendUrl =
+      this.configService.getOrThrow<string>('API_FRONTEND_URL');
+    const url = `${frontendUrl}/confirm-email?code=${code}`;
+
+    await this.deliver(
+      {
+        from: this.configService.get('GMAIL_USER'),
+        to: email,
+        subject: 'Verificação de email',
+        html: `
         <!DOCTYPE html>
         <html lang="pt-BR">
         <head>
@@ -109,23 +142,21 @@ export class EmailService {
         </body>
         </html>
         `,
-    });
-
-    await this.prisma.user_verification.create({
-      data: {
-        code,
-        userId,
       },
-    });
+      `link de verificacao ${url}`,
+    );
   }
 
   async sendTicketEmail(data: TicketEmailData) {
     const { email, title, ticketType, eventName, day, price } = data;
-    await this.transporter.sendMail({
-      from: this.configService.get('GMAIL_USER'),
-      to: email,
-      subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
-      html: `<p>Olá, ${title}!</p><p>A compra do ingresso ${ticketType} no valor de R$ ${price.toFixed(2)} do evento ${eventName} no dia ${day} foi efetuada com sucesso!</p>`,
-    });
+    await this.deliver(
+      {
+        from: this.configService.get('GMAIL_USER'),
+        to: email,
+        subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
+        html: `<p>Olá, ${title}!</p><p>A compra do ingresso ${ticketType} no valor de R$ ${price.toFixed(2)} do evento ${eventName} no dia ${day} foi efetuada com sucesso!</p>`,
+      },
+      `ingresso ${ticketType} de ${eventName} confirmado`,
+    );
   }
 }

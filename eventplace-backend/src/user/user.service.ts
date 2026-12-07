@@ -15,6 +15,8 @@ import { hashPassword } from '../utils/hash.password';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
+const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+
 @Injectable()
 export class UserService {
   constructor(
@@ -136,6 +138,11 @@ export class UserService {
     });
 
     if (!user) {
+      throw new EmailOrCodeInvalidException();
+    }
+
+    if (Date.now() - user.createdAt.getTime() > VERIFICATION_TTL_MS) {
+      await this.prisma.user_verification.delete({ where: { id: user.id } });
       throw new EmailOrCodeInvalidException();
     }
 

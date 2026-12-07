@@ -1,8 +1,52 @@
 import { Button } from "@/components/ui/button"
 import { TypographyH2, TypographyP } from "@/components/ui/typography"
-import { CheckCircle } from "lucide-react"
+import api from "@/lib/api"
+import { CheckCircle, Loader2, XCircle } from "lucide-react"
+import { useEffect, useState } from "react"
+import { useSearchParams } from "react-router-dom"
 
 export function EmailVerified() {
+  const [searchParams] = useSearchParams()
+  const code = searchParams.get("code")
+  const [status, setStatus] = useState<"loading" | "success" | "error">(
+    code ? "loading" : "error"
+  )
+
+  useEffect(() => {
+    if (!code) return
+
+    api
+      .get("/user/verify", { params: { code } })
+      .then(() => setStatus("success"))
+      .catch(() => setStatus("error"))
+  }, [code])
+
+  if (status !== "success") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.35),transparent_35%),linear-gradient(180deg,#05030a_0%,#09060f_100%)] px-4">
+        <div className="w-full max-w-lg rounded-[28px] border border-violet-400/20 bg-[#09060f]/95 p-6 text-white">
+          {status === "loading" ? (
+            <div className="flex items-center gap-3">
+              <Loader2 className="h-5 w-5 animate-spin text-violet-400" />
+              <TypographyP className="text-sm text-zinc-200/90">Verificando seu email...</TypographyP>
+            </div>
+          ) : (
+            <div className="flex items-start gap-3">
+              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+              <div className="space-y-2">
+                <TypographyH2 className="border-none p-0 text-lg font-semibold leading-tight text-violet-50">
+                  Link inválido ou expirado
+                </TypographyH2>
+                <TypographyP className="text-sm leading-6 text-zinc-200/90">
+                  Tente entrar com seu email e senha: se a conta ainda não estiver verificada, enviamos um link novo.
+                </TypographyP>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.35),transparent_35%),linear-gradient(180deg,#05030a_0%,#09060f_100%)] px-4">
