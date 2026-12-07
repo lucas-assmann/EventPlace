@@ -158,7 +158,21 @@ export class UserService {
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
-    const userAge = this.user_age.getAge(updateUserDto.birthDate!);
+    // Sem data de nascimento no corpo, a idade não muda. Antes, a idade era
+    // calculada de uma data vazia e a pessoa virava menor de idade.
+    const userAge = updateUserDto.birthDate
+      ? this.user_age.getAge(updateUserDto.birthDate)
+      : undefined;
+
+    if (updateUserDto.username) {
+      const usernameTaken = await this.prisma.user.findFirst({
+        where: { username: updateUserDto.username, NOT: { id } },
+      });
+
+      if (usernameTaken) {
+        throw new UserAlreadyExistsException();
+      }
+    }
 
     await this.prisma.user.update({
       where: { id },
