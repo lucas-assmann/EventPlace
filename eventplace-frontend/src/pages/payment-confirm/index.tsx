@@ -1,7 +1,7 @@
 import api from "@/lib/api";
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 export function PaymentConfirm() {
   const [searchParams] = useSearchParams();
@@ -29,9 +29,9 @@ export function PaymentConfirm() {
         setStatus("success");
         setMessage(res.data);
       })
-      .catch(() => {
+      .catch((err: { response?: { data?: { message?: string } } }) => {
         setStatus("error");
-        setMessage("Não foi possível confirmar o pagamento.");
+        setMessage(err.response?.data?.message ?? "Não foi possível confirmar o pagamento.");
       });
   }, [code]);
 
@@ -77,6 +77,15 @@ export function PaymentConfirm() {
               {message}
             </p>
           </>
+        )}
+
+        {status !== "loading" && (
+          <Link
+            to="/ticket"
+            className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-lg bg-violet-600 text-sm font-semibold text-white hover:bg-violet-500"
+          >
+            Ver meus ingressos
+          </Link>
         )}
       </div>
     </div>

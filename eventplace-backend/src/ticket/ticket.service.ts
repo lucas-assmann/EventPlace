@@ -164,7 +164,7 @@ export class TicketService {
       price: ticketEmailData.ticketType.price.toNumber(),
     });
 
-    return 'Pagamento confirmado e enviado para o email do usuário';
+    return 'Pagamento confirmado. O ingresso foi enviado para o seu e-mail.';
   }
 
   async findAll(

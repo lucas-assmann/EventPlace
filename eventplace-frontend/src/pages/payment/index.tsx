@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { TypographyH2, TypographyP } from "@/components/ui/typography";
 import api from "@/lib/api";
-import { Loader2, QrCode } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CheckCircle, Loader2, QrCode } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 interface TicketResponse {
@@ -16,14 +16,24 @@ export function PaymentPage() {
 
   const [qrCode, setQrCode] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+
+  // Cada geração troca o código de pagamento no banco. A trava evita a
+  // segunda chamada do StrictMode, que deixaria o QR exibido sem validade.
+  const requested = useRef(false);
 
   useEffect(() => {
-    if (!ticketId) return;
+    if (!ticketId || requested.current) return;
+    requested.current = true;
 
     api
       .get(`/ticket/qrcode/generate/${ticketId}`)
       .then((response) => {
         setQrCode(response.data);
+      })
+      .catch((err: { response?: { data?: { message?: string } } }) => {
+        setError(err.response?.data?.message ?? "Não foi possível gerar o QR Code.");
       })
       .finally(() => setLoading(false));
   }, [ticketId]);
@@ -37,7 +47,7 @@ export function PaymentPage() {
 
         if (response.data.status === "CONFIRMED") {
           clearInterval(interval);
-          navigate("/payment-success");
+          setConfirmed(true);
         }
       } catch (err) {
         console.error(err);
@@ -45,7 +55,7 @@ export function PaymentPage() {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [ticketId, navigate]);
+  }, [ticketId]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.35),transparent_35%),linear-gradient(180deg,#05030a_0%,#09060f_100%)] px-4">
@@ -60,7 +70,13 @@ export function PaymentPage() {
         </TypographyP>
 
         <div className="mt-8 flex justify-center">
-          {loading ? (
+          {confirmed ? (
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <CheckCircle className="h-16 w-16 text-emerald-400" />
+              <p className="text-lg font-semibold text-white">Pagamento confirmado!</p>
+              <p className="text-sm text-zinc-400">O ingresso já está em "Meus ingressos".</p>
+            </div>
+          ) : loading ? (
             <Loader2 className="h-16 w-16 animate-spin text-violet-400" />
           ) : qrCode ? (
             <img
@@ -75,6 +91,11 @@ export function PaymentPage() {
           )}
         </div>
 
+        {error && (
+          <p className="mt-4 text-center text-sm text-red-400">{error}</p>
+        )}
+
+        {!confirmed && !error && (
         <div className="mt-8 rounded-xl border border-yellow-500/20 bg-yellow-500/10 p-4">
           <p className="text-center text-sm text-yellow-300">
             ⏳ Aguardando confirmação do pagamento...
@@ -85,6 +106,7 @@ export function PaymentPage() {
             for confirmado.
           </p>
         </div>
+        )}
 
         <Button
           variant="event"
@@ -99,7 +121,7 @@ export function PaymentPage() {
           className="mt-3 w-full cursor-pointer"
           onClick={() => navigate(-1)}
         >
-          Cancelar compra
+          Voltar
         </Button>
       </div>
     </div>
