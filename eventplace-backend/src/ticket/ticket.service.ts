@@ -10,6 +10,8 @@ import {
   NotExistTicket,
   PaymentUnavailableException,
   TicketAlreadyCheckin,
+  CourtesyUsedException,
+  OwnerCannotBuyException,
   TicketExpiredException,
   TicketFromOtherEventException,
 } from 'src/errors/user.error';
@@ -24,6 +26,7 @@ import {
   Status_Ticket,
   User_age,
 } from './../../generated/prisma/enums';
+import { CreateCourtesyDto } from './dto/create-courtesy.dto';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { releaseExpiredReservations, reservationCutoff } from './reservation';
 import { Prisma } from 'generated/prisma/client';
@@ -59,6 +62,10 @@ export class TicketService {
       throw new EventClosedException();
     }
 
+    if (userTicket.event.userId === userId) {
+      throw new OwnerCannotBuyException();
+    }
+
     if (userTicket.event.appropriate_age === Appropriate_age.ADULT) {
       const user = await this.prisma.user.findUnique({
         where: {
@@ -75,36 +82,12 @@ export class TicketService {
     // dentro de uma transação: duas compras ao mesmo tempo não vendem o
     // mesmo último ingresso.
     return this.prisma.$transaction(async (tx) => {
-      // Trava a linha do evento: compras do mesmo evento passam uma de
-      // cada vez, e a contagem da lotação não fica desatualizada.
-      await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${userTicket.eventId} FOR UPDATE`;
-
-      const sold = await tx.ticket.count({
-        where: {
-          ticketType: { eventId: userTicket.eventId },
-          status: { not: 'CANCELLED' },
-        },
-      });
-
-      if (sold >= userTicket.event.max_person_quantity) {
-        throw new EventFullException();
-      }
-
-      const reserved = await tx.ticketType.updateMany({
-        where: {
-          id: createTicketDto.ticketTypeId,
-          quantity: { gt: 0 },
-        },
-        data: {
-          quantity: {
-            decrement: 1,
-          },
-        },
-      });
-
-      if (reserved.count === 0) {
-        throw new EnoughTicket();
-      }
+      await this.takeOneFromStock(
+        tx,
+        userTicket.id,
+        userTicket.eventId,
+        userTicket.event.max_person_quantity,
+      );
 
       return tx.ticket.create({
         data: {
@@ -114,6 +97,150 @@ export class TicketService {
         },
       });
     });
+  }
+
+  // Tira um ingresso do estoque respeitando a lotação do evento. Roda dentro
+  // da transação da compra ou da cortesia.
+  private async takeOneFromStock(
+    tx: Prisma.TransactionClient,
+    ticketTypeId: string,
+    eventId: string,
+    maxPersonQuantity: number,
+  ) {
+    // Trava a linha do evento: vendas do mesmo evento passam uma de cada
+    // vez, e a contagem da lotação não fica desatualizada.
+    await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR UPDATE`;
+
+    const sold = await tx.ticket.count({
+      where: {
+        ticketType: { eventId },
+        status: { not: 'CANCELLED' },
+      },
+    });
+
+    if (sold >= maxPersonQuantity) {
+      throw new EventFullException();
+    }
+
+    // O estoque desce na mesma operação que confere se ainda há ingresso.
+    const reserved = await tx.ticketType.updateMany({
+      where: { id: ticketTypeId, quantity: { gt: 0 } },
+      data: { quantity: { decrement: 1 } },
+    });
+
+    if (reserved.count === 0) {
+      throw new EnoughTicket();
+    }
+  }
+
+  // Cortesia: o organizador separa um ingresso para um convidado. Ela já
+  // nasce confirmada, sem pagamento, e desconta do estoque e da lotação.
+  async createCourtesy(dto: CreateCourtesyDto, ownerId: string) {
+    await releaseExpiredReservations(this.prisma);
+
+    const ticketType = await this.prisma.ticketType.findUnique({
+      where: { id: dto.ticketTypeId },
+      include: { event: true },
+    });
+
+    if (!ticketType) {
+      throw new NotExistTicket();
+    }
+
+    if (ticketType.event.userId !== ownerId) {
+      throw new NotEventOwnerException();
+    }
+
+    if (
+      ticketType.event.status !== EventStatus.WILL_HAPPEN &&
+      ticketType.event.status !== EventStatus.ONGOING
+    ) {
+      throw new EventClosedException();
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      await this.takeOneFromStock(
+        tx,
+        ticketType.id,
+        ticketType.eventId,
+        ticketType.event.max_person_quantity,
+      );
+
+      return tx.ticket.create({
+        data: {
+          ticketTypeId: ticketType.id,
+          userId: ownerId,
+          entryCode: generateEntryCode(),
+          status: 'CONFIRMED',
+          isCourtesy: true,
+          guestName: dto.guestName.trim(),
+        },
+        include: { ticketType: true },
+      });
+    });
+  }
+
+  async findCourtesies(eventId: string, ownerId: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+    });
+
+    if (!event) {
+      throw new NotExistTicket();
+    }
+
+    if (event.userId !== ownerId) {
+      throw new NotEventOwnerException();
+    }
+
+    return this.prisma.ticket.findMany({
+      where: {
+        isCourtesy: true,
+        status: { not: 'CANCELLED' },
+        ticketType: { eventId },
+      },
+      include: { ticketType: true },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  // Cancela a cortesia e devolve o ingresso ao estoque, enquanto o
+  // convidado não entrou.
+  async cancelCourtesy(ticketId: string, ownerId: string) {
+    const ticket = await this.prisma.ticket.findFirst({
+      where: { id: ticketId, isCourtesy: true },
+      include: { ticketType: { include: { event: true } } },
+    });
+
+    if (!ticket || ticket.status === 'CANCELLED') {
+      throw new NotExistTicket();
+    }
+
+    if (ticket.ticketType.event.userId !== ownerId) {
+      throw new NotEventOwnerException();
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const cancelled = await tx.ticket.updateMany({
+        where: {
+          id: ticketId,
+          status: 'CONFIRMED',
+          entryStatus: EntryStatus.NOT_ENTERED,
+        },
+        data: { status: 'CANCELLED' },
+      });
+
+      if (cancelled.count === 0) {
+        throw new CourtesyUsedException();
+      }
+
+      await tx.ticketType.update({
+        where: { id: ticket.ticketTypeId },
+        data: { quantity: { increment: 1 } },
+      });
+    });
+
+    return 'Cortesia cancelada.';
   }
 
   async generateQRCode(ticketId: string, userId: string) {
@@ -199,6 +326,8 @@ export class TicketService {
     await releaseExpiredReservations(this.prisma);
 
     const where: Prisma.TicketWhereInput = {
+      // Cortesias ficam na tela do organizador, não em "meus ingressos".
+      isCourtesy: false,
       userId,
     };
 
@@ -357,10 +486,14 @@ export class TicketService {
 
     return {
       id: ticket.id,
-      buyerName: ticket.user.name,
-      buyerEmail: ticket.user.email,
+      // Na cortesia, quem entra é o convidado, e não o organizador.
+      buyerName: ticket.isCourtesy
+        ? (ticket.guestName ?? 'Convidado')
+        : ticket.user.name,
+      buyerEmail: ticket.isCourtesy ? null : ticket.user.email,
+      isCourtesy: ticket.isCourtesy,
       ticketName: ticket.ticketType.name,
-      price: ticket.ticketType.price,
+      price: ticket.isCourtesy ? 0 : ticket.ticketType.price,
       purchaseDate: ticket.createdAt,
       entryStatus: ticket.entryStatus,
       status: ticket.status,

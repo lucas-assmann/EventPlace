@@ -16,7 +16,8 @@ import { useParams } from "react-router-dom";
 interface TicketData {
   id: string;
   buyerName: string;
-  buyerEmail: string;
+  buyerEmail: string | null;
+  isCourtesy: boolean;
   ticketName: string;
   price: number;
   purchaseDate: string;
@@ -177,7 +178,7 @@ export function CheckInPage() {
                     </p>
 
                     <p className="text-xs text-zinc-500">
-                      {ticket.buyerEmail}
+                      {ticket.isCourtesy ? "Cortesia do organizador" : ticket.buyerEmail}
                     </p>
                   </div>
                 </div>
@@ -209,7 +210,9 @@ export function CheckInPage() {
                     </p>
 
                     <p className="font-medium text-white">
-                      {Number(ticket.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                      {ticket.isCourtesy
+                        ? "Cortesia"
+                        : Number(ticket.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
                     </p>
                   </div>
                 </div>

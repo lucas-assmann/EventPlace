@@ -174,12 +174,14 @@ export class EventService {
   }
 
   // Ingressos que contam como venda: pagos ou com a reserva ainda valendo.
+  // Cortesias não são venda e não travam a edição.
   private async countSold(eventId: string) {
     await releaseExpiredReservations(this.prisma);
     return this.prisma.ticket.count({
       where: {
         ticketType: { eventId },
         status: { not: 'CANCELLED' },
+        isCourtesy: false,
       },
     });
   }

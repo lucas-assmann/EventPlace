@@ -5,9 +5,11 @@ import { TicketSelector } from '@/components/ticket-selector'
 import type { EventDTO, Localization } from '@/interface/event-interface'
 import api from '@/lib/api'
 import { Info, Ticket } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { EventRating } from '@/components/event-rating'
+import { CourtesyPanel } from '@/components/courtesy-panel'
+import type { UserDTO } from '@/interface/user-interface'
 
 // Rua, número, complemento e cidade, pulando o que estiver vazio.
 function formatAddress(local: Localization) {
@@ -21,10 +23,22 @@ export function EventPage() {
 
   const [event, setEvent] = useState<EventDTO | null>(null)
   const [bannerFailed, setBannerFailed] = useState(false)
+  const [userId, setUserId] = useState<string | null>(null)
 
-  useEffect(() => {
+  const loadEvent = useCallback(() => {
     api.get(`/event/${id}`).then(response => setEvent(response.data))
   }, [id])
+
+  useEffect(() => {
+    loadEvent()
+  }, [loadEvent])
+
+  // Quem é o usuário logado: o organizador vê as cortesias no lugar da compra.
+  useEffect(() => {
+    api.get<UserDTO>('/user').then(response => setUserId(response.data.id)).catch(console.error)
+  }, [])
+
+  const isOwner = event !== null && userId === event.userId
 
   if (!event) {
     return (
@@ -88,6 +102,8 @@ export function EventPage() {
               <div className="rounded-2xl border border-white/10 bg-zinc-900 p-6 text-center text-white/60">
                 Este evento já foi encerrado. As vendas estão fechadas.
               </div>
+            ) : isOwner ? (
+              <CourtesyPanel eventId={event.id} ticketTypes={event.ticketType} onStockChange={loadEvent} />
             ) : (
             <TicketSelector
               tickets={event.ticketType.map((t) => ({

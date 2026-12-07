@@ -314,3 +314,29 @@ export class EventHasSalesException extends HttpException {
     );
   }
 }
+
+export class OwnerCannotBuyException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'O organizador não compra ingresso do próprio evento. Use as cortesias.',
+        error: 'OWNER_CANNOT_BUY',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class CourtesyUsedException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'O convidado já entrou no evento: a cortesia não pode mais ser cancelada.',
+        error: 'COURTESY_USED',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}

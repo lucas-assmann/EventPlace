@@ -16,6 +16,8 @@ import { EventCheckinSkeleton } from "@/components/skeleton/event-checkin.index"
 interface CheckinUser {
   id: string;
   createdAt: string;
+  isCourtesy: boolean;
+  guestName: string | null;
 
   user: {
     name: string;
@@ -25,6 +27,11 @@ interface CheckinUser {
   ticketType: {
     name: string;
   };
+}
+
+// Na cortesia, quem entrou é o convidado, e não o organizador.
+function participantName(ticket: CheckinUser) {
+  return ticket.isCourtesy ? ticket.guestName ?? "Convidado" : ticket.user.name;
 }
 
 export function EventCheckinsPage() {
@@ -57,7 +64,7 @@ export function EventCheckinsPage() {
 
   const filtered = useMemo(() => {
     return users.filter((user) =>
-      user.user.name
+      participantName(user)
         .toLowerCase()
         .includes(search.toLowerCase())
     );
@@ -118,11 +125,11 @@ export function EventCheckinsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="text-lg font-semibold text-white">
-                        {ticket.user.name}
+                        {participantName(ticket)}
                       </h2>
 
                       <p className="text-sm text-zinc-500">
-                        {ticket.user.email}
+                        {ticket.isCourtesy ? "Cortesia do organizador" : ticket.user.email}
                       </p>
                     </div>
 

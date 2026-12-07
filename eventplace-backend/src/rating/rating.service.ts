@@ -46,6 +46,7 @@ export class RatingService {
         userId,
         status: Status_Ticket.CONFIRMED,
         entryStatus: EntryStatus.ENTERED,
+        isCourtesy: false,
         ticketType: { eventId },
       },
     });

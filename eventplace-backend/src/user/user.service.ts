@@ -111,7 +111,9 @@ export class UserService {
       include: {
         localization: true,
 
+        // As cortesias que o organizador separa não são ingressos dele.
         tickets: {
+          where: { isCourtesy: false },
           include: {
             ticketType: {
               include: {

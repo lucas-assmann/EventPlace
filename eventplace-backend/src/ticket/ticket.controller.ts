@@ -1,5 +1,15 @@
-import { Body, Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+} from '@nestjs/common';
 import { CheckinTicketDto } from './dto/checkin-ticket.dto';
+import { CreateCourtesyDto } from './dto/create-courtesy.dto';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { TicketService } from './ticket.service';
 import { EntryStatus, Status_Ticket } from 'generated/prisma/client';
@@ -98,5 +108,24 @@ export class TicketController {
   @Get('checkin/event/:eventId')
   findCheckins(@Param('eventId') eventId: string, @Req() request: AuthRequest) {
     return this.ticketService.findEventCheckins(eventId, request.user.id);
+  }
+
+  // Cortesias: só o organizador do evento cria, lista e cancela.
+  @Post('courtesy')
+  createCourtesy(@Body() body: CreateCourtesyDto, @Req() request: AuthRequest) {
+    return this.ticketService.createCourtesy(body, request.user.id);
+  }
+
+  @Get('courtesy/event/:eventId')
+  findCourtesies(
+    @Param('eventId') eventId: string,
+    @Req() request: AuthRequest,
+  ) {
+    return this.ticketService.findCourtesies(eventId, request.user.id);
+  }
+
+  @Delete('courtesy/:id')
+  cancelCourtesy(@Param('id') id: string, @Req() request: AuthRequest) {
+    return this.ticketService.cancelCourtesy(id, request.user.id);
   }
 }
