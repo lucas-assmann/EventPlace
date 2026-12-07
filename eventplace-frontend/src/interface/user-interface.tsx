@@ -15,7 +15,7 @@ export interface UserDTO {
   isVerified: boolean;
   cellphone: string;
 
-  userAge: 'ADULT' | 'MINOR';
+  age: 'ADULT' | 'MINOR';
 
   localization: Localization[];
   tickets: TicketDTO[];

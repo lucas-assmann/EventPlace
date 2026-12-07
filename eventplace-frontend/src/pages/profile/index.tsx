@@ -70,12 +70,12 @@ export function Profile() {
                   <div className="flex items-center gap-2">
                     <Badge
                       className={
-                        userData.userAge === "ADULT"
+                        userData.age === "ADULT"
                           ? "mt-1 h-6 border-purple-500/40 bg-purple-500/10 text-purple-400"
                           : "mt-1 h-6 border-yellow-500/40 bg-yellow-500/10 text-yellow-400"
                       }
                     >
-                      {userData.userAge === "ADULT"
+                      {userData.age === "ADULT"
                         ? "Maior de 18 anos"
                         : "Menor de 18 anos"}
                     </Badge>
@@ -103,9 +103,15 @@ export function Profile() {
             </div>
 
             <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <InfoCard title="4" description="Eventos criados" />
-              <InfoCard title="12" description="Eventos participados" />
-              <InfoCard title="8" description="Avaliação Média" />
+              <InfoCard title={String(userData.events.length)} description="Eventos criados" />
+              <InfoCard
+                title={String(userData.tickets.filter((ticket) => ticket.status === "CONFIRMED").length)}
+                description="Ingressos comprados"
+              />
+              <InfoCard
+                title={String(userData.tickets.filter((ticket) => ticket.entryStatus === "ENTERED").length)}
+                description="Check-ins feitos"
+              />
             </div>
 
             <div className="flex flex-col bg-[#18181b] border-[0.5px] border-[rgba(124,58,237,0.2)] py-6 px-7 rounded-lg justify-between mt-6">

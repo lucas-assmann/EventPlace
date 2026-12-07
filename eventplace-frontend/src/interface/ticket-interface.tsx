@@ -29,4 +29,5 @@ export interface TicketDTO {
   createdAt: string;
   ticketTypeId: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+  entryStatus: 'NOT_ENTERED' | 'ENTERED';
 }
