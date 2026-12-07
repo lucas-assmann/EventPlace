@@ -10,6 +10,7 @@ import {
   NotExistTicket,
   PaymentUnavailableException,
   TicketAlreadyCheckin,
+  TicketExpiredException,
   TicketFromOtherEventException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
@@ -24,6 +25,10 @@ import {
   User_age,
 } from './../../generated/prisma/enums';
 import { CreateTicketDto } from './dto/create-ticket.dto';
+import {
+  releaseExpiredReservations,
+  reservationCutoff,
+} from './reservation';
 import { Prisma } from 'generated/prisma/client';
 
 @Injectable()
@@ -34,6 +39,9 @@ export class TicketService {
     private emailService: EmailService,
   ) {}
   async create(createTicketDto: CreateTicketDto, userId: string) {
+    // Reservas vencidas devolvem o estoque antes da conta de esgotado.
+    await releaseExpiredReservations(this.prisma);
+
     const userTicket = await this.prisma.ticketType.findUnique({
       where: {
         id: createTicketDto.ticketTypeId,
@@ -118,26 +126,39 @@ export class TicketService {
   }
 
   async ConfirmPayment(code: string, userId: string) {
+    await releaseExpiredReservations(this.prisma);
+
     const ticket = await this.prisma.ticket.findFirst({
       where: {
         paymentCode: code,
         userId,
-        status: 'PENDING',
       },
     });
 
-    if (ticket === null) {
+    if (ticket?.status === 'CANCELLED') {
+      throw new TicketExpiredException();
+    }
+
+    if (ticket === null || ticket.status !== 'PENDING') {
       throw new NotExistTicket();
     }
 
-    await this.prisma.ticket.update({
+    // Só confirma se o ingresso ainda está pendente e dentro do prazo, na
+    // mesma operação: um pagamento no último segundo não passa da reserva.
+    const confirmed = await this.prisma.ticket.updateMany({
       where: {
         id: ticket.id,
+        status: 'PENDING',
+        createdAt: { gt: reservationCutoff() },
       },
       data: {
         status: 'CONFIRMED',
       },
     });
+
+    if (confirmed.count === 0) {
+      throw new TicketExpiredException();
+    }
 
     const userEmail = await this.prisma.user.findUnique({
       where: {
@@ -177,6 +198,9 @@ export class TicketService {
     status?: Status_Ticket,
     entryStatus?: EntryStatus,
   ) {
+    // A lista mostra a reserva vencida já como cancelada.
+    await releaseExpiredReservations(this.prisma);
+
     const where: Prisma.TicketWhereInput = {
       userId,
     };
@@ -227,6 +251,8 @@ export class TicketService {
   }
 
   async findOne(id: string, userId: string) {
+    await releaseExpiredReservations(this.prisma);
+
     const ticket = await this.prisma.ticket.findUnique({
       where: {
         id,

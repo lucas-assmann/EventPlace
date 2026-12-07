@@ -5,8 +5,13 @@ import * as QRCode from 'qrcode';
 import {
   NotExistTicket,
   PaymentUnavailableException,
+  TicketExpiredException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
+import {
+  releaseExpiredReservations,
+  reservationExpiresAt,
+} from 'src/ticket/reservation';
 
 @Injectable()
 export class generateQRCode {
@@ -15,14 +20,21 @@ export class generateQRCode {
     private readonly configService: ConfigService,
   ) {}
 
-  // Só o dono do ingresso gera o QR, e só enquanto o pagamento está pendente.
+  // Só o dono do ingresso gera o QR, e só enquanto o pagamento está pendente
+  // e a reserva de 10 minutos não venceu.
   async generate(ticketId: string, userId: string) {
+    await releaseExpiredReservations(this.prisma);
+
     const ticket = await this.prisma.ticket.findFirst({
       where: { id: ticketId, userId },
     });
 
     if (!ticket) {
       throw new NotExistTicket();
+    }
+
+    if (ticket.status === 'CANCELLED') {
+      throw new TicketExpiredException();
     }
 
     if (ticket.status !== 'PENDING') {
@@ -39,6 +51,6 @@ export class generateQRCode {
       where: { id: ticketId },
       data: { paymentCode: code },
     });
-    return qrcode;
+    return { qrcode, expiresAt: reservationExpiresAt(ticket.createdAt) };
   }
 }

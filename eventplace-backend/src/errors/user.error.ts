@@ -288,3 +288,16 @@ export class EventClosedException extends HttpException {
     );
   }
 }
+
+export class TicketExpiredException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'A reserva expirou: o pagamento não foi feito em 10 minutos. Compre o ingresso de novo.',
+        error: 'TICKET_EXPIRED',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}

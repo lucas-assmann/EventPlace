@@ -1,13 +1,25 @@
 import { Button } from "@/components/ui/button";
 import { TypographyH2, TypographyP } from "@/components/ui/typography";
 import api from "@/lib/api";
-import { CheckCircle, Loader2, QrCode } from "lucide-react";
+import { CheckCircle, Clock, Loader2, QrCode } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 interface TicketResponse {
   id: string;
-  status: "PENDING" | "CONFIRMED";
+  status: "PENDING" | "CONFIRMED" | "CANCELLED";
+}
+
+interface QrResponse {
+  qrcode: string;
+  expiresAt: string;
+}
+
+function formatRemaining(ms: number) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = String(total % 60).padStart(2, "0");
+  return `${minutes}:${seconds}`;
 }
 
 export function PaymentPage() {
@@ -18,6 +30,10 @@ export function PaymentPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  const expired = expiresAt !== null && now >= expiresAt && !confirmed;
 
   // Cada geração troca o código de pagamento no banco. A trava evita a
   // segunda chamada do StrictMode, que deixaria o QR exibido sem validade.
@@ -28,9 +44,10 @@ export function PaymentPage() {
     requested.current = true;
 
     api
-      .get(`/ticket/qrcode/generate/${ticketId}`)
+      .get<QrResponse>(`/ticket/qrcode/generate/${ticketId}`)
       .then((response) => {
-        setQrCode(response.data);
+        setQrCode(response.data.qrcode);
+        setExpiresAt(new Date(response.data.expiresAt).getTime());
       })
       .catch((err: { response?: { data?: { message?: string } } }) => {
         setError(err.response?.data?.message ?? "Não foi possível gerar o QR Code.");
@@ -38,8 +55,16 @@ export function PaymentPage() {
       .finally(() => setLoading(false));
   }, [ticketId]);
 
+  // Relógio da reserva: atualiza a contagem a cada segundo até o prazo.
   useEffect(() => {
-    if (!ticketId) return;
+    if (expiresAt === null || confirmed) return;
+
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [expiresAt, confirmed]);
+
+  useEffect(() => {
+    if (!ticketId || expired || error) return;
 
     const interval = setInterval(async () => {
       try {
@@ -55,7 +80,7 @@ export function PaymentPage() {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [ticketId]);
+  }, [ticketId, expired, error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.35),transparent_35%),linear-gradient(180deg,#05030a_0%,#09060f_100%)] px-4">
@@ -78,6 +103,14 @@ export function PaymentPage() {
             </div>
           ) : loading ? (
             <Loader2 className="h-16 w-16 animate-spin text-violet-400" />
+          ) : expired ? (
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <Clock className="h-16 w-16 text-zinc-500" />
+              <p className="text-lg font-semibold text-white">A reserva expirou</p>
+              <p className="text-sm text-zinc-400">
+                O pagamento não foi feito em 10 minutos, e o ingresso voltou a ficar à venda.
+              </p>
+            </div>
           ) : qrCode ? (
             <img
               src={qrCode}
@@ -95,11 +128,18 @@ export function PaymentPage() {
           <p className="mt-4 text-center text-sm text-red-400">{error}</p>
         )}
 
-        {!confirmed && !error && (
+        {!confirmed && !error && !expired && (
         <div className="mt-8 rounded-xl border border-yellow-500/20 bg-yellow-500/10 p-4">
           <p className="text-center text-sm text-yellow-300">
             ⏳ Aguardando confirmação do pagamento...
           </p>
+
+          {expiresAt !== null && (
+            <p className="mt-2 text-center text-sm text-white">
+              O ingresso fica reservado por mais{" "}
+              <span className="font-mono font-semibold">{formatRemaining(expiresAt - now)}</span>
+            </p>
+          )}
 
           <p className="mt-2 text-center text-xs text-zinc-400">
             Esta página será atualizada automaticamente assim que o pagamento
