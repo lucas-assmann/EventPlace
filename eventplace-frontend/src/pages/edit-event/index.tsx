@@ -225,7 +225,7 @@ export function EditEvent() {
             <Button type="submit" disabled={saving} className="h-11 flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700">
               {saving ? 'Salvando...' : 'Salvar alterações'}
             </Button>
-            <Button type="button" variant="outline" className="h-11 flex-1 cursor-pointer" onClick={() => navigate('/my/event')}>
+            <Button type="button" variant="outline" className="h-11 flex-1 cursor-pointer border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white" onClick={() => navigate('/my/event')}>
               Cancelar
             </Button>
           </div>
