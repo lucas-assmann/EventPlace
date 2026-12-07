@@ -47,9 +47,7 @@ export function Header() {
   return (
     <header className="sticky flex h-16 border-b border-purple-900/30 bg-zinc-950 lg:justify-around">
       <div className="max-w-7xl flex items-center gap-4 justify-around w-full">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <Logo />
-        </Link>
+        <Logo />
 
         <form onSubmit={handleBuscar} className="relative hidden flex-1 sm:block max-w-2xl">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30 lg:width-full" />

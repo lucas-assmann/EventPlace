@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button'
 import type { EventDTO } from '@/interface/event-interface'
 import { ArrowRight, Calendar, MapPin, Star, Ticket, User } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -98,17 +97,11 @@ export function EventCard({ id, title, appropriate_age, localization, date, tick
               <span className="text-[10px] uppercase tracking-widest text-white/30">Ingressos</span>
               <span className="text-sm font-medium text-white">{totalTickets.toLocaleString('pt-BR')} disponíveis</span>
             </div>
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              className="border-purple-500/40 bg-purple-500/10 text-xs text-purple-400 hover:bg-purple-500/25 hover:text-purple-300"
-            >
-              <Link to={`/event/${id}`}>
-                <ArrowRight className="h-3 w-3" />
-                Acessar
-              </Link>
-            </Button>
+            {/* O card inteiro já é um link; o "botão" é só visual, para não aninhar <a>. */}
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-purple-500/40 bg-purple-500/10 px-3 text-xs font-medium text-purple-400 transition-colors group-hover:bg-purple-500/25 group-hover:text-purple-300">
+              <ArrowRight className="h-3 w-3" />
+              Acessar
+            </span>
           </div>
         </div>
       </div>
