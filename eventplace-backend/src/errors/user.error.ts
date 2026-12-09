@@ -307,7 +307,7 @@ export class EventHasSalesException extends HttpException {
     super(
       {
         message:
-          'O evento já tem ingressos vendidos: data, término, endereço, classificação e lotação não podem mais mudar.',
+          'O evento já começou ou tem ingressos vendidos: título, data, término, endereço, classificação e lotação não podem mais mudar.',
         error: 'EVENT_HAS_SALES',
       },
       HttpStatus.UNPROCESSABLE_ENTITY,
@@ -335,6 +335,44 @@ export class CourtesyUsedException extends HttpException {
         message:
           'O convidado já entrou no evento: a cortesia não pode mais ser cancelada.',
         error: 'COURTESY_USED',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class EventDeleteWithSalesException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'O evento já tem ingressos vendidos e não pode ser excluído: quem comprou perderia o ingresso.',
+        error: 'EVENT_DELETE_WITH_SALES',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class AccountWithActiveSalesException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'A conta organiza eventos com ingressos vendidos que ainda não terminaram. Finalize esses eventos antes de excluir a conta.',
+        error: 'ACCOUNT_WITH_ACTIVE_SALES',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}
+
+export class EventEndedException extends HttpException {
+  constructor() {
+    super(
+      {
+        message: 'O evento já terminou: as vendas estão fechadas.',
+        error: 'EVENT_ENDED',
       },
       HttpStatus.UNPROCESSABLE_ENTITY,
     );

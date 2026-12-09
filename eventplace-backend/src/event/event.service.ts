@@ -7,12 +7,19 @@ import {
   EventAlreadyExistsException,
   EventNotFoundException,
   NotEventOwnerException,
+  EventDeleteWithSalesException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { GetCep } from 'src/utils/get.cep.utils';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { Appropriate_age, EventStatus, Prisma } from 'generated/prisma/client';
+
+// Do organizador, só o que aparece na tela. Antes ia o usuário inteiro
+// (e-mail, nascimento, CEP e celular) em qualquer consulta de evento.
+const organizerFields = {
+  select: { id: true, name: true, username: true, avatar: true, rating: true },
+} as const;
 
 @Injectable()
 export class EventService {
@@ -140,7 +147,7 @@ export class EventService {
       include: {
         localization: true,
         ticketType: true,
-        user: true,
+        user: organizerFields,
       },
     });
   }
@@ -151,7 +158,7 @@ export class EventService {
         id,
       },
       include: {
-        user: true,
+        user: organizerFields,
         localization: true,
         ticketType: true,
         artists: {
@@ -190,7 +197,7 @@ export class EventService {
     await this.findOwnedEvent(id, userId);
     const current = await this.prisma.event.findUniqueOrThrow({
       where: { id },
-      include: { localization: true },
+      include: { localization: true, ticketType: true },
     });
 
     const { artistIds, cep, number, complement, ...eventData } = updateEventDto;
@@ -222,6 +229,31 @@ export class EventService {
 
       if (changes.some(Boolean)) {
         throw new EventHasSalesException();
+      }
+    }
+
+    // O título é único, como no cadastro do evento.
+    if (eventData.title !== undefined && eventData.title !== current.title) {
+      const titleTaken = await this.prisma.event.findFirst({
+        where: { title: eventData.title, NOT: { id } },
+      });
+      if (titleTaken) {
+        throw new EventAlreadyExistsException();
+      }
+    }
+
+    // A lotação não pode ficar abaixo da soma dos ingressos dos tipos: o que
+    // ainda está à venda mais o que já saiu (cortesias incluídas).
+    if (eventData.max_person_quantity !== undefined) {
+      const issued = await this.prisma.ticket.count({
+        where: { ticketType: { eventId: id }, status: { not: 'CANCELLED' } },
+      });
+      const totalTickets = current.ticketType.reduce(
+        (total, type) => total + type.quantity,
+        issued,
+      );
+      if (Number(eventData.max_person_quantity) < totalTickets) {
+        throw new CapacityExceededException();
       }
     }
 
@@ -302,6 +334,11 @@ export class EventService {
   async remove(id: string, userId: string) {
     await this.findOwnedEvent(id, userId);
 
+    // Excluir o evento apagava em cascata os ingressos já pagos.
+    if ((await this.countSold(id)) > 0) {
+      throw new EventDeleteWithSalesException();
+    }
+
     await this.prisma.event.delete({
       where: { id },
     });
@@ -374,7 +411,7 @@ export class EventService {
         userId,
       },
       include: {
-        user: true,
+        user: organizerFields,
         localization: true,
         ticketType: {
           include: {

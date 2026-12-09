@@ -18,6 +18,7 @@ const savedEvent = {
   appropriate_age: 'EVERYONE',
   max_person_quantity: 100,
   localization: [{ number: '10', complement: null }],
+  ticketType: [{ quantity: 30 }, { quantity: 10 }],
 };
 
 describe('EventService - edição', () => {
@@ -150,5 +151,34 @@ describe('EventService - edição', () => {
     );
 
     expect(prisma.event.update).toHaveBeenCalled();
+  });
+
+  it('a lotação não fica abaixo da soma dos ingressos (estoque + emitidos)', async () => {
+    prisma.ticket.count.mockResolvedValue(0);
+
+    await expect(
+      service.update('evento', { max_person_quantity: 39 }, OWNER),
+    ).rejects.toMatchObject({ response: { error: 'CAPACITY_EXCEEDED' } });
+
+    await service.update('evento', { max_person_quantity: 40 }, OWNER);
+    expect(prisma.event.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('não troca para o título de outro evento', async () => {
+    prisma.ticket.count.mockResolvedValue(0);
+    prisma.event.findFirst.mockResolvedValue({ id: 'outro' });
+
+    await expect(
+      service.update('evento', { title: 'Show do vizinho' }, OWNER),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('não exclui evento com venda', async () => {
+    prisma.ticket.count.mockResolvedValue(1);
+
+    await expect(service.remove('evento', OWNER)).rejects.toMatchObject({
+      response: { error: 'EVENT_DELETE_WITH_SALES' },
+    });
+    expect(prisma.event.delete).not.toHaveBeenCalled();
   });
 });

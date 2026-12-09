@@ -1,4 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
+import { PrismaExceptionFilter } from './errors/prisma-exception.filter';
 
 // Configuração comum ao servidor e aos testes de ponta a ponta.
 export function configureApp(app: INestApplication) {
@@ -10,6 +12,8 @@ export function configureApp(app: INestApplication) {
       transform: true,
     }),
   );
+  const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new PrismaExceptionFilter(httpAdapter));
   app.enableCors({
     origin: process.env.API_FRONTEND_URL,
   });
