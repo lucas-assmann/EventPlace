@@ -7,6 +7,13 @@ import { TicketService } from './ticket.service';
 const OWNER = 'organizador';
 const BUYER = 'cliente';
 
+const yearsAgo = (years: number) => {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() - years);
+  date.setDate(date.getDate() - 1);
+  return date;
+};
+
 function ticketTypeWith(event: Record<string, unknown> = {}) {
   return {
     id: 'tipo',
@@ -17,6 +24,7 @@ function ticketTypeWith(event: Record<string, unknown> = {}) {
       status: 'WILL_HAPPEN',
       appropriate_age: 'EVERYONE',
       max_person_quantity: 100,
+      endAt: new Date(Date.now() + 86400000),
       ...event,
     },
   };
@@ -120,12 +128,40 @@ describe('TicketService', () => {
       prisma.ticketType.findUnique.mockResolvedValue(
         ticketTypeWith({ appropriate_age: 'ADULT' }),
       );
-      prisma.user.findUnique.mockResolvedValue({ age: 'MINOR' });
+      prisma.user.findUnique.mockResolvedValue({
+        age: 'ADULT',
+        birthDate: yearsAgo(17),
+      });
 
       await expect(
         service.create({ ticketTypeId: 'tipo' }, BUYER),
       ).rejects.toMatchObject({ status: 422 });
       expect(prisma.ticket.create).not.toHaveBeenCalled();
+    });
+
+    it('quem fez 18 anos depois do cadastro compra, mesmo com a faixa antiga', async () => {
+      prisma.ticketType.findUnique.mockResolvedValue(
+        ticketTypeWith({ appropriate_age: 'ADULT' }),
+      );
+      prisma.user.findUnique.mockResolvedValue({
+        age: 'MINOR',
+        birthDate: yearsAgo(18),
+      });
+      prisma.ticket.count.mockResolvedValue(0);
+      prisma.ticketType.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.create({ ticketTypeId: 'tipo' }, BUYER);
+      expect(prisma.ticket.create).toHaveBeenCalled();
+    });
+
+    it('recusa compra de evento que já terminou, mesmo sem ter sido finalizado', async () => {
+      prisma.ticketType.findUnique.mockResolvedValue(
+        ticketTypeWith({ endAt: new Date(Date.now() - 60000) }),
+      );
+
+      await expect(
+        service.create({ ticketTypeId: 'tipo' }, BUYER),
+      ).rejects.toMatchObject({ response: { error: 'EVENT_ENDED' } });
     });
 
     it('recusa quando o evento está lotado, mesmo com estoque', async () => {

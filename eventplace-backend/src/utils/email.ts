@@ -168,16 +168,31 @@ export class EmailService {
     );
   }
 
-  async sendTicketEmail(data: TicketEmailData) {
+  // Devolve se o e-mail saiu. O pagamento já está confirmado quando ele é
+  // enviado: uma falha no Gmail não pode virar erro 500 para quem pagou.
+  async sendTicketEmail(data: TicketEmailData): Promise<boolean> {
     const { email, title, ticketType, eventName, day, price, entryCode } = data;
-    await this.deliver(
-      {
-        from: this.configService.get('GMAIL_USER'),
-        to: email,
-        subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
-        html: `<p>Olá, ${escapeHtml(title)}!</p><p>A compra do ingresso ${escapeHtml(ticketType)} no valor de R$ ${price.toFixed(2)} do evento ${escapeHtml(eventName)} no dia ${escapeHtml(day)} foi efetuada com sucesso!</p><p>Código de entrada: <strong>${escapeHtml(entryCode)}</strong>. Mostre esse código na portaria.</p>`,
-      },
-      `ingresso ${ticketType} de ${eventName} confirmado, código de entrada ${entryCode}`,
-    );
+    if (!this.isConfigured) {
+      await this.deliver(
+        { to: email },
+        `ingresso ${ticketType} de ${eventName} confirmado, código de entrada ${entryCode}`,
+      );
+      return false;
+    }
+    try {
+      await this.deliver(
+        {
+          from: this.configService.get('GMAIL_USER'),
+          to: email,
+          subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
+          html: `<p>Olá, ${escapeHtml(title)}!</p><p>A compra do ingresso ${escapeHtml(ticketType)} no valor de R$ ${price.toFixed(2)} do evento ${escapeHtml(eventName)} no dia ${escapeHtml(day)} foi efetuada com sucesso!</p><p>Código de entrada: <strong>${escapeHtml(entryCode)}</strong>. Mostre esse código na portaria.</p>`,
+        },
+        `ingresso ${ticketType} de ${eventName} confirmado, código de entrada ${entryCode}`,
+      );
+      return true;
+    } catch (error) {
+      this.logger.error(`Falha ao enviar o ingresso para ${email}`, error);
+      return false;
+    }
   }
 }

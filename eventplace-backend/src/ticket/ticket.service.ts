@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import {
   EnoughAgeException,
   EnoughTicket,
   EventClosedException,
+  EventEndedException,
   EventFullException,
   EventNotOngoingException,
   InvalidEmailException,
@@ -19,6 +20,7 @@ import { PrismaService } from 'src/prisma.service';
 import { EmailService } from 'src/utils/email';
 import { generateEntryCode } from 'src/utils/entry-code.utils';
 import { generateQRCode } from 'src/utils/qr.generator';
+import { UserAge } from 'src/utils/user.age';
 import {
   Appropriate_age,
   EntryStatus,
@@ -62,6 +64,12 @@ export class TicketService {
       throw new EventClosedException();
     }
 
+    // O status muda pela mão do organizador; um evento que já terminou e
+    // nunca foi iniciado continuava vendendo.
+    if (userTicket.event.endAt < new Date()) {
+      throw new EventEndedException();
+    }
+
     if (userTicket.event.userId === userId) {
       throw new OwnerCannotBuyException();
     }
@@ -73,7 +81,9 @@ export class TicketService {
         },
       });
 
-      if (user?.age === User_age.MINOR) {
+      // A idade sai da data de nascimento, na hora da compra. A faixa
+      // guardada no cadastro não muda quando a pessoa faz 18 anos.
+      if (!user || new UserAge().getAge(user.birthDate) === User_age.MINOR) {
         throw new EnoughAgeException();
       }
     }
@@ -158,6 +168,16 @@ export class TicketService {
       throw new EventClosedException();
     }
 
+    if (ticketType.event.endAt < new Date()) {
+      throw new EventEndedException();
+    }
+
+    // O DTO aceita "  " (dois espaços); sem o trim, a cortesia ficava sem nome.
+    const guestName = dto.guestName.trim();
+    if (guestName.length < 2) {
+      throw new BadRequestException('Informe o nome do convidado.');
+    }
+
     return this.prisma.$transaction(async (tx) => {
       await this.takeOneFromStock(
         tx,
@@ -173,7 +193,7 @@ export class TicketService {
           entryCode: generateEntryCode(),
           status: 'CONFIRMED',
           isCourtesy: true,
-          guestName: dto.guestName.trim(),
+          guestName,
         },
         include: { ticketType: true },
       });
@@ -303,17 +323,24 @@ export class TicketService {
       throw new InvalidEmailException();
     }
 
-    await this.emailService.sendTicketEmail({
+    const sent = await this.emailService.sendTicketEmail({
       email: userEmail.email,
       title: userEmail.name,
       ticketType: ticketEmailData.ticketType.name,
       eventName: ticketEmailData.ticketType.event.title,
-      day: ticketEmailData.ticketType.event.date.toDateString(),
+      // Antes saía em inglês ("Sat Dec 19 2026").
+      day: ticketEmailData.ticketType.event.date.toLocaleString('pt-BR', {
+        dateStyle: 'long',
+        timeStyle: 'short',
+        timeZone: 'America/Sao_Paulo',
+      }),
       price: ticketEmailData.ticketType.price.toNumber(),
       entryCode: ticketEmailData.entryCode,
     });
 
-    return 'Pagamento confirmado. O ingresso foi enviado para o seu e-mail.';
+    return sent
+      ? 'Pagamento confirmado. O ingresso foi enviado para o seu e-mail.'
+      : 'Pagamento confirmado. O ingresso está em "Meus ingressos".';
   }
 
   async findAll(
@@ -371,6 +398,8 @@ export class TicketService {
           },
         },
       },
+      // Sem ordem, a lista mudava de posição a cada visita.
+      orderBy: { createdAt: 'desc' },
     });
 
     return allUserTicket;
@@ -517,7 +546,8 @@ export class TicketService {
       },
 
       include: {
-        user: true,
+        // Na lista de entradas, só o nome e o e-mail de quem comprou.
+        user: { select: { name: true, email: true } },
 
         ticketType: true,
       },
