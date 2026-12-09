@@ -52,11 +52,11 @@ export function Header() {
 
   return (
     <header className="sticky flex h-16 border-b border-purple-900/30 bg-zinc-950 lg:justify-around">
-      <div className="max-w-7xl flex items-center gap-4 justify-around w-full">
+      <div className="max-w-7xl flex items-center gap-4 justify-between w-full px-4 sm:px-6 lg:justify-around lg:px-0">
         <Logo />
 
-        <form onSubmit={handleBuscar} className="relative hidden flex-1 md:block max-w-2xl">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30 lg:width-full" />
+        <form onSubmit={handleBuscar} className="relative hidden flex-1 lg:block max-w-2xl">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <Input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
@@ -66,7 +66,7 @@ export function Header() {
         </form>
 
         <div className="flex items-center gap-4">
-          <nav className="hidden items-center gap-4 md:flex">
+          <nav className="hidden items-center gap-4 lg:flex">
           <Button
             asChild
             variant="ghost"
@@ -147,10 +147,10 @@ export function Header() {
               )}
             </Avatar>
           </DropdownAvatar>
-          {/* No celular, os links ficam neste menu. */}
+          {/* No celular e no tablet, os links ficam neste menu. */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="cursor-pointer text-white/60 md:hidden" aria-label="Abrir menu">
+              <Button variant="ghost" size="icon" className="cursor-pointer text-white/60 lg:hidden" aria-label="Abrir menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </DropdownMenuTrigger>
