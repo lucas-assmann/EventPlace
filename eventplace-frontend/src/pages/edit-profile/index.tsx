@@ -105,7 +105,7 @@ export function EditProfile() {
       <main className="mx-auto max-w-6xl">
         <div className="mb-8 border-b-2 border-purple-500/50 pb-3">
           <h1 className="text-3xl font-bold text-white">
-            Editar <span className="text-[#7C3AED] font-bold text-[56px]">perfil</span>
+            Editar <span className="text-[#7C3AED] font-bold text-4xl sm:text-5xl md:text-[56px]">perfil</span>
           </h1>
           <p className="mt-1 text-sm text-white/40">
             Atualize suas informações pessoais

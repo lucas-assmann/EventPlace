@@ -65,8 +65,8 @@ export function EventPage() {
 
       <main className="mx-auto max-w-5xl px-4 pb-20 sm:px-8">
 
-        <div className="mt-6 flex flex-row justify-between">
-          <div>
+        <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:justify-between">
+          <div className="min-w-0">
             <EventHeader
               title={event.title}
               date={event.date}
@@ -97,7 +97,7 @@ export function EventPage() {
             </div>
           </div>
 
-          <div className="lg:w-110">
+          <div className="w-full lg:w-110 lg:shrink-0">
             {event.status === "FINISHED" ? (
               <div className="rounded-2xl border border-white/10 bg-zinc-900 p-6 text-center text-white/60">
                 Este evento já foi encerrado. As vendas estão fechadas.

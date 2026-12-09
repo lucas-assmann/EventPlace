@@ -37,7 +37,7 @@ export function RadioGroupField({ options, value, onValueChange }: RadioGroupFie
             </div>
           </div>
           {option.badge && (
-            <span className={`text-sm font-semibold ${value === option.id ? 'text-purple-400' : 'text-white/60'}`}>
+            <span className={`shrink-0 whitespace-nowrap text-sm font-semibold ${value === option.id ? 'text-purple-400' : 'text-white/60'}`}>
               {option.badge}
             </span>
           )}

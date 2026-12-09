@@ -22,7 +22,7 @@ export function Home() {
         <div className="ml-3 border-b-2 border-purple-500/50 pb-3">
           <TypographyH1 className="w-full font-bold text-white">
             Eventos em{" "}
-            <span className="text-[56px] font-bold text-[#7C3AED]">
+            <span className="text-4xl sm:text-5xl md:text-[56px] font-bold text-[#7C3AED]">
               destaque
             </span>
           </TypographyH1>

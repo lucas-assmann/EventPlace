@@ -58,7 +58,7 @@ export function EditProfileSkeleton() {
 
           <section className="flex flex-col gap-3 rounded-2xl border border-white/7 bg-zinc-900 p-5">
             <Skeleton className="h-5 w-20 bg-zinc-800/60" />
-            <Skeleton className="h-4 w-72 bg-zinc-800/60" />
+            <Skeleton className="h-4 w-full max-w-72 bg-zinc-800/60" />
             <Skeleton className="h-8 w-32 rounded-md bg-zinc-800/60" />
           </section>
 
