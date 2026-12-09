@@ -196,8 +196,8 @@ export class EventService {
     const { artistIds, cep, number, complement, ...eventData } = updateEventDto;
 
     // Depois da primeira venda (paga ou reservada), o que muda o que a
-    // pessoa comprou fica travado: data, término, endereço, classificação
-    // e lotação. Descrição, banner, telefone e título continuam livres.
+    // pessoa comprou fica travado: título, data, término, endereço,
+    // classificação e lotação. Descrição, banner e telefone continuam livres.
     // Mandar o mesmo valor de antes não conta como mudança, porque a tela
     // de edição envia o formulário inteiro.
     if ((await this.countSold(id)) > 0) {
@@ -205,6 +205,7 @@ export class EventService {
       const sameTime = (value: Date | string | undefined, saved: Date) =>
         value === undefined || new Date(value).getTime() === saved.getTime();
       const changes = [
+        eventData.title !== undefined && eventData.title !== current.title,
         !sameTime(eventData.date, current.date),
         !sameTime(eventData.endAt, current.endAt),
         cep !== undefined && cep !== current.cep,

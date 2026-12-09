@@ -115,7 +115,7 @@ export function EditEvent() {
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
             <Lock className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Este evento já tem ingressos vendidos. Data, término, endereço, classificação e lotação não podem mais
+              Este evento já tem ingressos vendidos. Título, data, término, endereço, classificação e lotação não podem mais
               mudar, para não alterar o que as pessoas compraram.
             </p>
           </div>
@@ -127,7 +127,7 @@ export function EditEvent() {
 
             <div>
               <Label className="text-white/60">Título</Label>
-              <Input {...register('title')} className={inputClass} />
+              <Input {...register('title', locked)} className={inputClass} />
               {errors.title && <span className="text-xs text-red-400">{errors.title.message}</span>}
             </div>
 

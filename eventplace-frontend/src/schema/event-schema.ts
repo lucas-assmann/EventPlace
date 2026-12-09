@@ -51,9 +51,11 @@ export const eventSchema = eventFields
 export type EventFormData = z.input<typeof eventSchema>;
 
 // Na edição, os campos travados depois da primeira venda chegam
-// desabilitados e vazios; por isso as datas e o endereço são opcionais aqui.
+// desabilitados e vazios; por isso o título, as datas e o endereço são
+// opcionais aqui.
 export const editEventSchema = eventFields
   .extend({
+    title: z.string().min(3).max(50).optional(),
     date: z.string().optional(),
     endAt: z.string().optional(),
     cep: z.string().length(8, "CEP deve ter 8 dígitos").optional(),
