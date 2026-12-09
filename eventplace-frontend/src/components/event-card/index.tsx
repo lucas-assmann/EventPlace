@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../ui/badge'
 import { TypographyP } from '../ui/typography'
+import { publicStatus } from '@/lib/event-status'
 
-export function EventCard({ id, title, appropriate_age, localization, date, ticketType, banner, user, max_person_quantity, status }: EventDTO) {
+export function EventCard({ id, title, appropriate_age, localization, date, endAt, ticketType, banner, user, max_person_quantity, status: savedStatus }: EventDTO) {
+  const status = publicStatus(savedStatus, endAt)
   // Um link de banner quebrado cai na mesma arte de quando não há banner.
   const [bannerFailed, setBannerFailed] = useState(false)
 
@@ -91,7 +93,7 @@ export function EventCard({ id, title, appropriate_age, localization, date, tick
 
             <div className="flex items-center gap-1.5 text-xs text-white/35">
               <TypographyP className="text-xs text-white/40">
-                {user?.rating ?? '5.0'}
+                {Number(user?.rating ?? 0).toFixed(1)}
               </TypographyP>
               <Star className="h-4 w-4 text-yellow-400" />
             </div>

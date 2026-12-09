@@ -10,6 +10,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { EventRating } from '@/components/event-rating'
 import { CourtesyPanel } from '@/components/courtesy-panel'
 import type { UserDTO } from '@/interface/user-interface'
+import { publicStatus } from '@/lib/event-status'
 
 // Rua, número, complemento e cidade, pulando o que estiver vazio.
 function formatAddress(local: Localization) {
@@ -39,6 +40,7 @@ export function EventPage() {
   }, [])
 
   const isOwner = event !== null && userId === event.userId
+  const status = event ? publicStatus(event.status, event.endAt) : undefined
 
   if (!event) {
     return (
@@ -74,7 +76,7 @@ export function EventPage() {
               author={event.user ?? { name: 'Desconhecido' }}
               category={event.appropriate_age}
               cellphone={event.cellphone}
-              status={event.status}
+              status={status!}
             />
             <div>
               <EventArtists
@@ -98,7 +100,7 @@ export function EventPage() {
           </div>
 
           <div className="w-full lg:w-110 lg:shrink-0">
-            {event.status === "FINISHED" ? (
+            {status === "FINISHED" ? (
               <div className="rounded-2xl border border-white/10 bg-zinc-900 p-6 text-center text-white/60">
                 Este evento já foi encerrado. As vendas estão fechadas.
               </div>
