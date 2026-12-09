@@ -1,6 +1,7 @@
 import { OmitType, PartialType } from '@nestjs/mapped-types';
 import { CreateUserDto } from './create-user.dto';
 import { IsEmail, IsString, Length } from 'class-validator';
+import { NormalizeEmail } from 'src/utils/normalize-email';
 
 // E-mail e senha têm rotas próprias, com confirmação.
 export class UpdateUserDto extends PartialType(
@@ -8,6 +9,7 @@ export class UpdateUserDto extends PartialType(
 ) {}
 
 export class ChangeEmailDto {
+  @NormalizeEmail()
   @IsEmail()
   email: string;
 

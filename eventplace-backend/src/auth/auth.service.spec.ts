@@ -37,7 +37,7 @@ describe('AuthService - login', () => {
   });
 
   it('entra com e-mail e senha certos e cria uma sessão', async () => {
-    prisma.user.findUnique.mockResolvedValue(user);
+    prisma.user.findFirst.mockResolvedValue(user);
     verifyMock.mockResolvedValue(true);
 
     await expect(service.validateUser(credentials)).resolves.toEqual({
@@ -47,7 +47,7 @@ describe('AuthService - login', () => {
   });
 
   it('cada login gera um token único (jwtid)', async () => {
-    prisma.user.findUnique.mockResolvedValue(user);
+    prisma.user.findFirst.mockResolvedValue(user);
     verifyMock.mockResolvedValue(true);
 
     await service.validateUser(credentials);
@@ -60,13 +60,13 @@ describe('AuthService - login', () => {
   });
 
   it('senha errada e e-mail inexistente têm a mesma resposta', async () => {
-    prisma.user.findUnique.mockResolvedValueOnce(user);
+    prisma.user.findFirst.mockResolvedValueOnce(user);
     verifyMock.mockResolvedValue(false);
     const wrongPassword = await service
       .validateUser(credentials)
       .catch((error: unknown) => error);
 
-    prisma.user.findUnique.mockResolvedValueOnce(null);
+    prisma.user.findFirst.mockResolvedValueOnce(null);
     const unknownEmail = await service
       .validateUser(credentials)
       .catch((error: unknown) => error);
@@ -76,7 +76,7 @@ describe('AuthService - login', () => {
   });
 
   it('confere a senha antes de dizer que a conta não foi verificada', async () => {
-    prisma.user.findUnique.mockResolvedValue({ ...user, isVerified: false });
+    prisma.user.findFirst.mockResolvedValue({ ...user, isVerified: false });
     verifyMock.mockResolvedValue(false);
 
     await expect(service.validateUser(credentials)).rejects.not.toMatchObject({
@@ -86,7 +86,7 @@ describe('AuthService - login', () => {
   });
 
   it('conta não verificada com a senha certa recebe um link novo', async () => {
-    prisma.user.findUnique.mockResolvedValue({ ...user, isVerified: false });
+    prisma.user.findFirst.mockResolvedValue({ ...user, isVerified: false });
     verifyMock.mockResolvedValue(true);
 
     await expect(service.validateUser(credentials)).rejects.toBeDefined();

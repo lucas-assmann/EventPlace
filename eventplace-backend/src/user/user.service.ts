@@ -4,6 +4,7 @@ import { EmailService } from 'src/utils/email';
 import { GetCep } from 'src/utils/get.cep.utils';
 import { UserAge } from 'src/utils/user.age';
 import {
+  AccountWithActiveSalesException,
   DateInvalidException,
   EmailOrCodeInvalidException,
   InvalidPasswordException,
@@ -31,8 +32,11 @@ export class UserService {
     const userExists = await this.prisma.user.findFirst({
       where: {
         OR: [
-          { email: createUserDto.email },
+          { email: { equals: createUserDto.email, mode: 'insensitive' } },
           { username: createUserDto.username },
+          // O celular também é único; sem esta conferência, o banco recusava
+          // o cadastro com erro 500.
+          { cellphone: createUserDto.cellphone },
         ],
       },
     });
@@ -294,7 +298,9 @@ export class UserService {
       throw new BadRequestException('Este já é o seu email.');
     }
 
-    const emailTaken = await this.prisma.user.findUnique({ where: { email } });
+    const emailTaken = await this.prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+    });
 
     if (emailTaken) {
       throw new UserAlreadyExistsException();
@@ -314,8 +320,8 @@ export class UserService {
   }
 
   async findByEmail(email: string) {
-    return await this.prisma.user.findUnique({
-      where: { email },
+    return await this.prisma.user.findFirst({
+      where: { email: { equals: email?.trim() ?? '', mode: 'insensitive' } },
       select: { isVerified: true },
     });
   }
@@ -351,6 +357,22 @@ export class UserService {
   }
 
   async remove(id: string, token: string) {
+    // Excluir a conta apaga em cascata os eventos dela e os ingressos que os
+    // clientes compraram. Só é possível depois que esses eventos terminam.
+    const activeSales = await this.prisma.ticket.count({
+      where: {
+        status: { not: 'CANCELLED' },
+        isCourtesy: false,
+        ticketType: {
+          event: { userId: id, status: { not: 'FINISHED' } },
+        },
+      },
+    });
+
+    if (activeSales > 0) {
+      throw new AccountWithActiveSalesException();
+    }
+
     await this.prisma.user.delete({
       where: { id },
     });

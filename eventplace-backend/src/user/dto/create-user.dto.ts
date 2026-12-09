@@ -1,4 +1,5 @@
 import { Type } from 'class-transformer';
+import { NormalizeEmail } from 'src/utils/normalize-email';
 import {
   IsDate,
   IsEmail,
@@ -21,6 +22,7 @@ export class CreateUserDto {
   @Length(3, 20)
   username: string;
 
+  @NormalizeEmail()
   @IsEmail()
   @MaxLength(255)
   email: string;

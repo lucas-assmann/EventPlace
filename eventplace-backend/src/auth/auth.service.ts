@@ -21,8 +21,10 @@ export class AuthService {
   async validateUser(
     createAuthDto: CreateAuthDto,
   ): Promise<{ acess_token: string }> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: createAuthDto.email },
+    // Sem diferenciar maiúsculas: contas antigas podem ter o e-mail gravado
+    // com letras maiúsculas.
+    const user = await this.prisma.user.findFirst({
+      where: { email: { equals: createAuthDto.email, mode: 'insensitive' } },
       omit: { password: false },
     });
 

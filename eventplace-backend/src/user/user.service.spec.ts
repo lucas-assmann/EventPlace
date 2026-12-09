@@ -173,3 +173,53 @@ describe('UserService - sem confirmação por e-mail (EMAIL_VERIFICATION=off)', 
     expect(sendEmail).not.toHaveBeenCalled();
   });
 });
+
+describe('UserService - cadastro e exclusão', () => {
+  let prisma: FakePrisma;
+  let service: UserService;
+
+  beforeEach(() => {
+    prisma = fakePrisma();
+    service = new UserService(
+      prisma as unknown as PrismaService,
+      {} as GetCep,
+      {} as EmailService,
+      new UserAge(),
+    );
+  });
+
+  it('cadastro com celular de outra conta responde 409, e não 500', async () => {
+    prisma.user.findFirst.mockResolvedValue({ id: 'outra' });
+
+    await expect(
+      service.create({
+        email: 'nova@exemplo.com',
+        username: 'nova',
+        cellphone: '11999999999',
+      } as never),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        OR: expect.arrayContaining([{ cellphone: '11999999999' }]) as unknown,
+      },
+    });
+  });
+
+  it('não exclui a conta com venda em evento que não terminou', async () => {
+    prisma.ticket.count.mockResolvedValue(2);
+
+    await expect(service.remove('organizador', 'token')).rejects.toMatchObject({
+      response: { error: 'ACCOUNT_WITH_ACTIVE_SALES' },
+    });
+    expect(prisma.user.delete).not.toHaveBeenCalled();
+  });
+
+  it('exclui a conta sem venda pendente', async () => {
+    prisma.ticket.count.mockResolvedValue(0);
+
+    await service.remove('cliente', 'token');
+    expect(prisma.user.delete).toHaveBeenCalledWith({
+      where: { id: 'cliente' },
+    });
+  });
+});
