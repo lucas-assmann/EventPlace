@@ -464,6 +464,7 @@ export class TicketService {
       },
       data: {
         entryStatus: 'ENTERED',
+        checkedInAt: new Date(),
       },
     });
 
@@ -496,6 +497,7 @@ export class TicketService {
       price: ticket.isCourtesy ? 0 : ticket.ticketType.price,
       purchaseDate: ticket.createdAt,
       entryStatus: ticket.entryStatus,
+      checkedInAt: ticket.checkedInAt,
       status: ticket.status,
     };
   }
@@ -520,9 +522,12 @@ export class TicketService {
         ticketType: true,
       },
 
-      orderBy: {
-        createdAt: 'desc',
-      },
+      // A última entrada primeiro; ingressos antigos, sem a hora, vão para
+      // o fim.
+      orderBy: [
+        { checkedInAt: { sort: 'desc', nulls: 'last' } },
+        { createdAt: 'desc' },
+      ],
     });
   }
 }

@@ -16,6 +16,7 @@ import { EventCheckinSkeleton } from "@/components/skeleton/event-checkin.index"
 interface CheckinUser {
   id: string;
   createdAt: string;
+  checkedInAt: string | null;
   isCourtesy: boolean;
   guestName: string | null;
 
@@ -144,10 +145,13 @@ export function EventCheckinsPage() {
                       {ticket.ticketType.name}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <Calendar size={16} />
-                      {new Date(ticket.createdAt).toLocaleString("pt-BR")}
-                    </div>
+                    {/* Ingressos que entraram antes da coluna nova não têm a hora. */}
+                    {ticket.checkedInAt && (
+                      <div className="flex items-center gap-2">
+                        <Calendar size={16} />
+                        Entrada em {new Date(ticket.checkedInAt).toLocaleString("pt-BR")}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))

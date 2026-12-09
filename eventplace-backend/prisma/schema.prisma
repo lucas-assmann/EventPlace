@@ -116,6 +116,7 @@ model Ticket {
   paymentCode  String?       @unique
   isCourtesy   Boolean       @default(false)
   guestName    String?
+  checkedInAt  DateTime?
   ticketType   TicketType    @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -236,7 +236,7 @@ describe('TicketService', () => {
       );
       expect(prisma.ticket.updateMany).toHaveBeenCalledWith({
         where: { id: 'ingresso', entryStatus: 'NOT_ENTERED' },
-        data: { entryStatus: 'ENTERED' },
+        data: { entryStatus: 'ENTERED', checkedInAt: expect.any(Date) as Date },
       });
     });
 
