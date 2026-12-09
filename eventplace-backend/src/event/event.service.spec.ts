@@ -58,7 +58,7 @@ describe('EventService - edição', () => {
 
   it.each([
     ['título', { title: 'Show novo' }],
-    ['data',{ date: new Date(Date.now() + 20 * 86400000) }],
+    ['data', { date: new Date(Date.now() + 20 * 86400000) }],
     ['término', { endAt: new Date(Date.now() + 21 * 86400000) }],
     ['CEP', { cep: '20040020' }],
     ['número', { number: '99' }],
