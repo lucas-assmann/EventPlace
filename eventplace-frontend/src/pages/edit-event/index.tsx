@@ -26,6 +26,7 @@ export function EditEvent() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [hasSales, setHasSales] = useState(false)
+  const [started, setStarted] = useState(false)
   const [title, setTitle] = useState('')
 
   const {
@@ -44,6 +45,7 @@ export function EditEvent() {
         if (ignore) return
         setTitle(data.title)
         setHasSales(Boolean(data.hasSales))
+        setStarted(data.status !== 'WILL_HAPPEN')
         reset({
           title: data.title,
           description: data.description,
@@ -94,8 +96,9 @@ export function EditEvent() {
     }
   }
 
-  // Depois da primeira venda, o que muda o que a pessoa comprou fica travado.
-  const locked = { disabled: hasSales }
+  // Depois da primeira venda ou do início do evento, o que muda o que a
+  // pessoa comprou fica travado.
+  const locked = { disabled: hasSales || started }
 
   if (loading) {
     return <div className="flex min-h-[50vh] items-center justify-center text-sm text-white/40">Carregando...</div>
@@ -111,12 +114,12 @@ export function EditEvent() {
           <p className="mt-1 text-sm text-white/40">{title}</p>
         </div>
 
-        {hasSales && (
+        {(hasSales || started) && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
             <Lock className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              Este evento já tem ingressos vendidos. Título, data, término, endereço, classificação e lotação não podem mais
-              mudar, para não alterar o que as pessoas compraram.
+              {started ? 'Este evento já começou.' : 'Este evento já tem ingressos vendidos.'} Título, data, término,
+              endereço, classificação e lotação não podem mais mudar, para não alterar o que as pessoas compraram.
             </p>
           </div>
         )}

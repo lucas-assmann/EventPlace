@@ -11,6 +11,7 @@ const savedEvent = {
   id: 'evento',
   userId: OWNER,
   title: 'Show',
+  status: 'WILL_HAPPEN',
   date: inTenDays,
   endAt: inElevenDays,
   cep: '01310100',
@@ -100,6 +101,20 @@ describe('EventService - edição', () => {
         }) as unknown,
       }),
     );
+  });
+
+  it('com o evento em andamento, trava o título mesmo sem venda e aceita a descrição', async () => {
+    const ongoing = { ...savedEvent, status: 'ONGOING' };
+    prisma.event.findUnique.mockResolvedValue(ongoing);
+    prisma.event.findUniqueOrThrow.mockResolvedValue(ongoing);
+    prisma.ticket.count.mockResolvedValue(0);
+
+    await expect(
+      service.update('evento', { title: 'Show novo' }, OWNER),
+    ).rejects.toMatchObject({ response: { error: 'EVENT_HAS_SALES' } });
+
+    await service.update('evento', { description: 'Portões às 20h' }, OWNER);
+    expect(prisma.event.update).toHaveBeenCalledTimes(1);
   });
 
   it('cortesias não contam como venda', async () => {

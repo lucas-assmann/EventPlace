@@ -199,6 +199,18 @@ export function MyEventCard({
 
               </div>
 
+              {/* Durante o evento, só descrição, banner e telefone mudam. */}
+              <Button
+                asChild
+                variant="outline"
+                className="w-full border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-white"
+              >
+                <Link to={`/event/${id}/edit`}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Editar
+                </Link>
+              </Button>
+
               <Button
                 onClick={() => setOpenFinish(true)}
                 className="w-full bg-red-600 hover:bg-red-700 cursor-pointer"
