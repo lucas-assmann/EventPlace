@@ -49,6 +49,13 @@ export class EmailService {
     });
   }
 
+  // Na demonstração publicada não há serviço de e-mail: com
+  // EMAIL_VERIFICATION=off, o cadastro já nasce confirmado e a troca de
+  // e-mail vale na hora, sem link.
+  get verificationDisabled(): boolean {
+    return this.configService.get<string>('EMAIL_VERIFICATION') === 'off';
+  }
+
   // Sem o Gmail configurado (desenvolvimento), o e-mail não sai e o
   // conteúdo importante aparece no console da API.
   private async deliver(

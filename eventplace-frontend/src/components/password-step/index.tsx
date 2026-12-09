@@ -15,9 +15,10 @@ interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
   dialogError?: string
+  verified?: boolean
 }
 
-export function PasswordStep({ onNext, open, onOpenChange, dialogError }: Props) {
+export function PasswordStep({ onNext, open, onOpenChange, dialogError, verified = false }: Props) {
   const [showPassword, setShowPassword] = useState(false)
   const { register, handleSubmit, control, formState: { errors } } = useForm<PasswordData>({
     resolver: zodResolver(passwordSchema),
@@ -90,9 +91,14 @@ export function PasswordStep({ onNext, open, onOpenChange, dialogError }: Props)
         open={open}
         onOpenChange={onOpenChange}
         title={dialogError ? 'Erro ao criar conta no EventPlace' : 'Conta Criada 🎆'}
-        description={dialogError || 'Enviamos um link de confirmação para o seu e-mail. Abra o link para ativar a conta.'}
+        description={
+          dialogError ||
+          (verified
+            ? 'Sua conta já está ativa. Entre com seu e-mail e senha.'
+            : 'Enviamos um link de confirmação para o seu e-mail. Abra o link para ativar a conta.')
+        }
         variant={dialogError ? 'error' : 'success'}
-        link={dialogError ? undefined : '/verify-code'}
+        link={dialogError ? undefined : verified ? '/login' : '/verify-code'}
         text={dialogError ? undefined : 'Ok'}
         showClose={!!dialogError}
         Icon={dialogError ? ShieldAlert : MailCheck}

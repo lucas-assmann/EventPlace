@@ -27,16 +27,19 @@ export function Register() {
   const [formData, setFormData] = useState<Partial<RegisterDTO>>({})
   const [open, setOpen] = useState(false)
   const [dialogError, setDialogError] = useState('')
+  const [verified, setVerified] = useState(false)
 
   const fieldErrors = ['email', 'username']
 
   async function sendToBackend(data: RegisterDTO) {
     try {
-      await api.post('/user', {
+      const { data: created } = await api.post<{ verified: boolean }>('/user', {
         ...data,
         birthDate: data.birthDate.toISOString(),
         cep: data.cep.replace(/\D/g, ''),
       })
+      // Na demonstração publicada, a conta já nasce confirmada.
+      setVerified(created.verified)
       setDialogError('')
       setOpen(true)
     } catch (err) {
@@ -129,6 +132,7 @@ export function Register() {
                 open={open}
                 onOpenChange={setOpen}
                 dialogError={dialogError}
+                verified={verified}
               />
             )}
           </div>

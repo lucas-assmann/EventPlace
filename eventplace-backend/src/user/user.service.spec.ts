@@ -4,6 +4,7 @@ import { GetCep } from 'src/utils/get.cep.utils';
 import { UserAge } from 'src/utils/user.age';
 import { fakePrisma, FakePrisma } from '../../test/fake-prisma';
 import { UserService } from './user.service';
+import { hashPassword } from '../utils/hash.password';
 
 const yearsAgo = (years: number) => {
   const date = new Date();
@@ -88,5 +89,87 @@ describe('UserService - perfil', () => {
         }) as unknown,
       }),
     );
+  });
+});
+
+describe('UserService - sem confirmação por e-mail (EMAIL_VERIFICATION=off)', () => {
+  let prisma: FakePrisma;
+  let sendEmail: jest.Mock;
+
+  const build = (verificationDisabled: boolean) => {
+    prisma = fakePrisma();
+    sendEmail = jest.fn();
+    return new UserService(
+      prisma as unknown as PrismaService,
+      {
+        getCep: jest.fn().mockResolvedValue({
+          estado: 'SP',
+          localidade: 'São Paulo',
+          logradouro: 'Av. Paulista',
+          bairro: 'Bela Vista',
+        }),
+      } as unknown as GetCep,
+      { verificationDisabled, sendEmail } as unknown as EmailService,
+      new UserAge(),
+    );
+  };
+
+  const newUser = {
+    name: 'Cliente',
+    username: 'cliente',
+    email: 'cliente@exemplo.com',
+    password: 'Senha@123',
+    birthDate: yearsAgo(25),
+    cep: '01310100',
+    cellphone: '11999999999',
+    number: '100',
+  };
+
+  it('desligada, o cadastro já nasce confirmado e nenhum e-mail sai', async () => {
+    const service = build(true);
+    prisma.user.findFirst.mockResolvedValue(null);
+    prisma.user.create.mockResolvedValue({ id: 'novo' });
+
+    await expect(service.create(newUser as never)).resolves.toEqual({
+      message: 'Usuário criado com sucesso!',
+      verified: true,
+    });
+    expect(prisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ isVerified: true }) as unknown,
+      }),
+    );
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('ligada, o cadastro espera a confirmação e manda o link', async () => {
+    const service = build(false);
+    prisma.user.findFirst.mockResolvedValue(null);
+    prisma.user.create.mockResolvedValue({ id: 'novo' });
+
+    await expect(service.create(newUser as never)).resolves.toMatchObject({
+      verified: false,
+    });
+    expect(sendEmail).toHaveBeenCalledWith('cliente@exemplo.com', 'novo');
+  });
+
+  it('desligada, a troca de e-mail vale na hora, depois da senha', async () => {
+    const service = build(true);
+    prisma.user.findUnique
+      .mockResolvedValueOnce({
+        id: 'cliente',
+        email: 'antigo@exemplo.com',
+        password: await hashPassword('Senha@123'),
+      })
+      .mockResolvedValueOnce(null);
+
+    await expect(
+      service.requestEmailChange('cliente', 'novo@exemplo.com', 'Senha@123'),
+    ).resolves.toEqual({ message: 'Email atualizado.', pending: false });
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'cliente' },
+      data: { email: 'novo@exemplo.com' },
+    });
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 });

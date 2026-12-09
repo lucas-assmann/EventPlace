@@ -65,6 +65,7 @@ export class UserService {
         username: createUserDto.username,
         email: createUserDto.email,
         password: await hashPassword(createUserDto.password),
+        isVerified: this.email.verificationDisabled,
         birthDate: createUserDto.birthDate,
         avatar: createUserDto.avatar,
         cep: createUserDto.cep,
@@ -83,9 +84,13 @@ export class UserService {
       },
     });
 
+    if (this.email.verificationDisabled) {
+      return { message: 'Usuário criado com sucesso!', verified: true };
+    }
+
     await this.email.sendEmail(createUserDto.email, user.id);
 
-    return 'Usuário criado com sucesso!';
+    return { message: 'Usuário criado com sucesso!', verified: false };
   }
 
   async search(query: string) {
@@ -295,9 +300,17 @@ export class UserService {
       throw new UserAlreadyExistsException();
     }
 
+    if (this.email.verificationDisabled) {
+      await this.prisma.user.update({ where: { id }, data: { email } });
+      return { message: 'Email atualizado.', pending: false };
+    }
+
     await this.email.sendEmail(user.email, user.id, email);
 
-    return 'Enviamos um link de confirmação para o novo email.';
+    return {
+      message: 'Enviamos um link de confirmação para o novo email.',
+      pending: true,
+    };
   }
 
   async findByEmail(email: string) {
