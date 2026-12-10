@@ -391,3 +391,16 @@ export class DemoAccountLockedException extends HttpException {
     );
   }
 }
+
+export class EventTooEarlyException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'Ainda é cedo: o evento só pode ser iniciado a partir de 2 horas antes do horário marcado.',
+        error: 'EVENT_TOO_EARLY',
+      },
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    );
+  }
+}

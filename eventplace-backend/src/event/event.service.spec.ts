@@ -181,4 +181,22 @@ describe('EventService - edição', () => {
     });
     expect(prisma.event.delete).not.toHaveBeenCalled();
   });
+
+  it('não inicia o evento antes de 2 horas do horário marcado', async () => {
+    await expect(service.startEvent('evento', OWNER)).rejects.toMatchObject({
+      response: { error: 'EVENT_TOO_EARLY' },
+    });
+    expect(prisma.event.update).not.toHaveBeenCalled();
+  });
+
+  it('inicia o evento dentro das 2 horas antes do horário', async () => {
+    const soon = { ...savedEvent, date: new Date(Date.now() + 90 * 60000) };
+    prisma.event.findUnique.mockResolvedValue(soon);
+
+    await service.startEvent('evento', OWNER);
+    expect(prisma.event.update).toHaveBeenCalledWith({
+      where: { id: 'evento' },
+      data: { status: 'ONGOING' },
+    });
+  });
 });

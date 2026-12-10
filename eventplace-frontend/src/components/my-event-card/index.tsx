@@ -50,6 +50,10 @@ export function MyEventCard({
 
   const isFinished = status === "FINISHED";
 
+  // A API só aceita iniciar a partir de 2 horas antes do horário marcado.
+  const startsAt = new Date(new Date(date).getTime() - 2 * 60 * 60 * 1000);
+  const tooEarly = startsAt.getTime() > Date.now();
+
   return (
     <div
       className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 ${isFinished
@@ -142,7 +146,9 @@ export function MyEventCard({
               <div className="flex gap-2">
                 <Button
                   onClick={() => setOpenStart(true)}
-                  className="flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700"
+                  disabled={tooEarly}
+                  title={tooEarly ? "O evento só pode ser iniciado 2 horas antes do horário" : undefined}
+                  className="flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Play className="mr-2 h-4 w-4" />
                   Iniciar
@@ -157,6 +163,13 @@ export function MyEventCard({
                   Excluir
                 </Button>
               </div>
+
+              {tooEarly && (
+                <p className="text-center text-xs text-white/40">
+                  Pode ser iniciado a partir de{" "}
+                  {startsAt.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                </p>
+              )}
 
               <Button
                 asChild

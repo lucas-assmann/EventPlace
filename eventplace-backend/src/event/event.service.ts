@@ -8,12 +8,18 @@ import {
   EventNotFoundException,
   NotEventOwnerException,
   EventDeleteWithSalesException,
+  EventTooEarlyException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { GetCep } from 'src/utils/get.cep.utils';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { Appropriate_age, EventStatus, Prisma } from 'generated/prisma/client';
+
+// O evento pode ser iniciado até 2 horas antes do horário marcado, para a
+// portaria abrir o check-in com antecedência. Antes, dava para iniciar a
+// qualquer momento, até semanas antes.
+export const START_WINDOW_MS = 2 * 60 * 60 * 1000;
 
 // Do organizador, só o que aparece na tela. Antes ia o usuário inteiro
 // (e-mail, nascimento, CEP e celular) em qualquer consulta de evento.
@@ -373,6 +379,10 @@ export class EventService {
 
     if (event.status !== 'WILL_HAPPEN') {
       throw new BadRequestException('O evento não pode ser iniciado.');
+    }
+
+    if (event.date.getTime() - START_WINDOW_MS > Date.now()) {
+      throw new EventTooEarlyException();
     }
 
     const updatedEvent = await this.prisma.event.update({
