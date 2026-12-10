@@ -13,6 +13,7 @@ import {
   TypographyP,
 } from '@/components/ui/typography'
 import api from '@/lib/api'
+import { hasEdgeSpaces, PASSWORD_EDGE_SPACE_MESSAGE } from '@/lib/credentials'
 import { useAuth } from '@/lib/use-auth'
 import axios from 'axios'
 import { Eye, EyeOff, Mail } from 'lucide-react'
@@ -92,7 +93,7 @@ export function Login() {
                 label="Email"
                 type="email"
                 placeholder="Digite seu email"
-                {...register('email')}
+                {...register('email', { setValueAs: (value: string) => value.trim() })}
               />
               {errors.email && <span className="text-sm text-red-400">{errors.email.message}</span>}
             </div>
@@ -114,7 +115,9 @@ export function Login() {
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 }
-                {...register('password')}
+                {...register('password', {
+                  validate: (value) => !hasEdgeSpaces(value) || PASSWORD_EDGE_SPACE_MESSAGE,
+                })}
               />
               {errors.password && <span className="text-sm text-red-400">{errors.password.message}</span>}
             </div>

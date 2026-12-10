@@ -5,6 +5,7 @@ import api from '@/lib/api'
 import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { hasEdgeSpaces, PASSWORD_EDGE_SPACE_MESSAGE } from '@/lib/credentials'
 
 export function UpdatePasswordPage() {
   const [oldPassword, setOldPassword] = useState('')
@@ -24,6 +25,11 @@ export function UpdatePasswordPage() {
 
     if (password !== confirmPassword) {
       setError('As senhas não coincidem.')
+      return
+    }
+
+    if (hasEdgeSpaces(password)) {
+      setError(PASSWORD_EDGE_SPACE_MESSAGE)
       return
     }
 

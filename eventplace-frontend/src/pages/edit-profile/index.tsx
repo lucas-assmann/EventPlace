@@ -26,7 +26,7 @@ export function EditProfile() {
       setEmailLoading(true)
       setEmailMessage(null)
       const { data } = await api.put<{ message: string; pending: boolean }>('/user/email', {
-        email: newEmail,
+        email: newEmail.trim(),
         password: emailPassword,
       })
       // Sem confirmação por e-mail (demonstração), a troca já valeu.

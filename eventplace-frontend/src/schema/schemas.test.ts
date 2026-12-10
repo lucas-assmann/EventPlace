@@ -114,4 +114,17 @@ describe("senha do cadastro", () => {
   it("recusa e-mail inválido", () => {
     expect(passwordSchema.safeParse({ email: "ana", password: "senha-segura" }).success).toBe(false);
   });
+
+  it("tira os espaços das pontas do e-mail", () => {
+    const result = passwordSchema.safeParse({ email: "  ana@example.com ", password: "senha-segura" });
+    expect(result.success && result.data.email).toBe("ana@example.com");
+  });
+
+  it("recusa senha com espaço no começo ou no fim", () => {
+    for (const password of [" senha-segura", "senha-segura "]) {
+      const result = passwordSchema.safeParse({ email: "ana@example.com", password });
+      expect(errorsOf(result).password).toBe("A senha não pode começar nem terminar com espaço.");
+    }
+    expect(passwordSchema.safeParse({ email: "ana@example.com", password: "minha senha" }).success).toBe(true);
+  });
 });
