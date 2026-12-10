@@ -71,6 +71,28 @@ export class RatingService {
     };
   }
 
+  async findByEvent(eventId: string) {
+    const ratings = await this.prisma.rating.findMany({
+      where: { eventId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        stars: true,
+        comment: true,
+        createdAt: true,
+        // De quem avaliou, só o nome e o avatar.
+        user: { select: { name: true, avatar: true } },
+      },
+    });
+
+    const average = ratings.length
+      ? ratings.reduce((total, rating) => total + rating.stars, 0) /
+        ratings.length
+      : null;
+
+    return { average, count: ratings.length, ratings };
+  }
+
   async create(dto: CreateRatingDto, userId: string) {
     const canRate = await this.canRate(dto.eventId, userId);
 

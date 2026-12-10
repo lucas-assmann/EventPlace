@@ -5,11 +5,12 @@ import { useEffect, useState } from 'react'
 
 interface Props {
   eventId: string
+  onRated?: () => void
 }
 
 // Aparece só para quem pode avaliar: participante que entrou no evento,
 // até 24 h depois do encerramento e uma vez por evento (regras da API).
-export function EventRating({ eventId }: Props) {
+export function EventRating({ eventId, onRated }: Props) {
   const [canRate, setCanRate] = useState(false)
   const [stars, setStars] = useState(0)
   const [comment, setComment] = useState('')
@@ -50,6 +51,7 @@ export function EventRating({ eventId }: Props) {
         comment: comment.trim() || undefined,
       })
       setSent(true)
+      onRated?.()
     } catch (err) {
       const apiError = err as { response?: { data?: { message?: string } } }
       setError(apiError.response?.data?.message ?? 'Não foi possível enviar a avaliação.')

@@ -19,7 +19,8 @@ export function EventCard({ id, title, appropriate_age, localization, date, endA
 
   return (
     <Link to={`/event/${id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-white/7 bg-zinc-950 transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-500/40 cursor-pointer">
-      <div className="group flex flex-col overflow-hidden rounded-2xl border border-white/7 bg-zinc-950 ">
+      {/* Antes havia uma segunda borda aqui, e o card ficava com moldura dupla. */}
+      <div className="flex flex-1 flex-col">
         {banner && !bannerFailed ? (
           <img
             src={banner}

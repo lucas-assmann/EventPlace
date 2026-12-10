@@ -105,4 +105,32 @@ describe('RatingService', () => {
     ).rejects.toBeDefined();
     expect(prisma.rating.create).not.toHaveBeenCalled();
   });
+
+  it('lista as avaliações do evento com a média, sem dados pessoais de quem avaliou', async () => {
+    prisma.rating.findMany.mockResolvedValue([
+      { id: 'a', stars: 5, comment: 'Ótimo', user: { name: 'Ana' } },
+      { id: 'b', stars: 4, comment: null, user: { name: 'Bia' } },
+    ]);
+
+    const result = await service.findByEvent('evento');
+
+    expect(result).toMatchObject({ average: 4.5, count: 2 });
+    expect(prisma.rating.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({
+          user: { select: { name: true, avatar: true } },
+        }) as unknown,
+      }),
+    );
+  });
+
+  it('sem avaliações, a média é nula', async () => {
+    prisma.rating.findMany.mockResolvedValue([]);
+
+    await expect(service.findByEvent('evento')).resolves.toEqual({
+      average: null,
+      count: 0,
+      ratings: [],
+    });
+  });
 });

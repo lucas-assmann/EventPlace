@@ -11,6 +11,7 @@ import { EventRating } from '@/components/event-rating'
 import { CourtesyPanel } from '@/components/courtesy-panel'
 import type { UserDTO } from '@/interface/user-interface'
 import { publicStatus } from '@/lib/event-status'
+import { EventReviews } from '@/components/event-reviews'
 
 // Rua, número, complemento e cidade, pulando o que estiver vazio.
 function formatAddress(local: Localization) {
@@ -25,6 +26,7 @@ export function EventPage() {
   const [event, setEvent] = useState<EventDTO | null>(null)
   const [bannerFailed, setBannerFailed] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
+  const [reviewsKey, setReviewsKey] = useState(0)
 
   const loadEvent = useCallback(() => {
     api.get(`/event/${id}`).then(response => setEvent(response.data))
@@ -95,7 +97,8 @@ export function EventPage() {
                 <p className="leading-7 text-white/60">{event.description}</p>
               </div>
 
-              <EventRating eventId={event.id} />
+              <EventRating eventId={event.id} onRated={() => setReviewsKey((key) => key + 1)} />
+              <EventReviews eventId={event.id} refreshKey={reviewsKey} />
             </div>
           </div>
 
