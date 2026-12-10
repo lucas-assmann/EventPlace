@@ -5,8 +5,10 @@ import {
   Length,
   MaxLength,
 } from 'class-validator';
+import { NormalizeEmail } from 'src/utils/normalize-email';
 
 export class CreateAuthDto {
+  @NormalizeEmail()
   @IsEmail()
   @MaxLength(255)
   email: string;

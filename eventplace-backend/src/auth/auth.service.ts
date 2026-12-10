@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { verify } from '@node-rs/argon2';
 import {
-  ActiveUserException,
   NeededValidationException,
   UserNotFoundException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
+import { EmailService } from 'src/utils/email';
 import { CreateAuthDto } from './dto/create-auth.dto';
 
 @Injectable()
@@ -15,46 +16,41 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private emailService: EmailService,
   ) {}
   async validateUser(
     createAuthDto: CreateAuthDto,
   ): Promise<{ acess_token: string }> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: createAuthDto.email },
+    // Sem diferenciar maiúsculas: contas antigas podem ter o e-mail gravado
+    // com letras maiúsculas.
+    const user = await this.prisma.user.findFirst({
+      where: { email: { equals: createAuthDto.email, mode: 'insensitive' } },
+      omit: { password: false },
     });
 
-    if (!user) {
+    // A senha é conferida antes de qualquer outro erro, e e-mail ou senha
+    // errados têm a mesma resposta: assim o login não revela se a conta existe.
+    const passwordMatch = user
+      ? await verify(user.password, createAuthDto.password)
+      : false;
+
+    if (!user || !passwordMatch) {
       throw new UserNotFoundException();
     }
 
     if (user.isVerified === false) {
+      await this.emailService.sendEmail(user.email, user.id);
       throw new NeededValidationException();
-    }
-
-    const verifyToken = await this.prisma.sessionList.findFirst({
-      where: { userId: user.id },
-    });
-
-    if (verifyToken) {
-      throw new ActiveUserException();
-    }
-
-    const passwordMatch = await verify(user.password, createAuthDto.password);
-
-    if (!passwordMatch) {
-      throw new UserNotFoundException();
-    }
-
-    if (verifyToken) {
-      await this.prisma.sessionList.deleteMany({
-        where: { userId: user.id },
-      });
     }
 
     const session = await this.prisma.sessionList.create({
       data: {
         userId: user.id,
-        token: await this.jwtService.signAsync({ id: user.id }),
+        // O jwtid deixa cada token único, mesmo em dois logins no mesmo segundo.
+        token: await this.jwtService.signAsync(
+          { id: user.id },
+          { jwtid: randomUUID() },
+        ),
       },
     });
 

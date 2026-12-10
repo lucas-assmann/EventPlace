@@ -76,8 +76,9 @@ export function PersonalDataStep({ onNext, apiErrors }: Props) {
 
       <Button
         type="submit"
-        variant="outline"
-        className="cursor-pointer mt-2 h-10 w-full border-white/30 bg-white text-sm font-semibold text-black hover:bg-white/90 hover:text-black"
+        variant="brand"
+        size="xl"
+        className="mt-2 w-full cursor-pointer"
       >
         Próximo
       </Button>

@@ -1,14 +1,12 @@
-import { InfoCard } from '@/components/info-card';
 import { ProfileSkeleton } from '@/components/skeleton/profile-skeleton.index';
+import { Page } from '@/components/page';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { TypographyP } from "@/components/ui/typography";
 import type { UserDTO } from '@/interface/user-interface';
 import api from '@/lib/api';
-import { Pencil } from 'lucide-react';
+import { formatPhone } from '@/lib/utils';
+import { KeyRound, Pencil } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -23,112 +21,90 @@ export function Profile() {
       .finally(() => setLoading(false))
   }, [])
 
-  const initials = userData?.name
-    ? userData.username
-      .split(' ')
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase()
-    : ''
+  if (loading) return <ProfileSkeleton />
+  if (!userData) return null
+
+  // Iniciais do nome ("Cliente Demo" vira "CD").
+  const initials = userData.name
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+
+  const stats = [
+    { value: userData.events.length, label: 'Eventos criados' },
+    { value: userData.tickets.filter((ticket) => ticket.status === 'CONFIRMED').length, label: 'Ingressos comprados' },
+    { value: userData.tickets.filter((ticket) => ticket.entryStatus === 'ENTERED').length, label: 'Entradas em eventos' },
+  ]
+
+  const details = [
+    { label: 'Nome', value: userData.name },
+    { label: 'E-mail', value: userData.email },
+    { label: 'Telefone', value: formatPhone(userData.cellphone) },
+  ]
 
   return (
-    <div className="p-4 gap-6 max-w-7xl mx-auto flex flex-col">
-      {loading ? (
-        <ProfileSkeleton />
-      ) : (
-        userData && (
-          <div key={userData.id}>
-            <div className="flex items-center bg-[#18181b] border-[0.5px] border-[rgba(124,58,237,0.2)] py-6 px-7 rounded-lg justify-between">
-              <div className="flex items-center gap-10">
-                <Avatar className="border-white/10 bg-white/5 cursor-pointer h-32 w-32 rounded-full border-2">
-                  {userData?.avatar ? (
-                    <AvatarImage
-                      src={userData.avatar}
-                      alt={userData.name}
-                      className="object-cover"
-                    />
-                  ) : (
-                    <AvatarFallback className="bg-gray-900 border-2 border-[#7C3AED] text-[#7C3AED] text-[50px]">
-                      {initials}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                <div className="flex flex-col gap-2">
-                  <div>
-                    <TypographyP className="border-none text-3xl font-bold text-white">{userData.name}</TypographyP>
-                    <TypographyP className=" text-gray-500">@{userData.username}</TypographyP>
-                    <TypographyP className="text-gray-500">
-                      Entrou em{" "}
-                      {new Date(userData.createdAt).toLocaleDateString("pt-BR", {
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}
-                    </TypographyP>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      className={
-                        userData.userAge === "ADULT"
-                          ? "mt-1 h-6 border-purple-500/40 bg-purple-500/10 text-purple-400"
-                          : "mt-1 h-6 border-yellow-500/40 bg-yellow-500/10 text-yellow-400"
-                      }
-                    >
-                      {userData.userAge === "ADULT"
-                        ? "Maior de 18 anos"
-                        : "Menor de 18 anos"}
-                    </Badge>
-
-                    <Badge
-                      className={
-                        userData.isVerified
-                          ? "mt-1 h-6 border-green-500/40 bg-green-500/10 text-green-400"
-                          : "mt-1 h-6 border-red-500/40 bg-red-500/10 text-red-400"
-                      }
-                    >
-                      {userData.isVerified ? "Verificado" : "Não verificado"}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-              <div>
-                <Link to="/edit-profile">
-                  <Button variant="event" className="cursor-pointer h-10 mt-4">
-                    <Pencil className="mr-2 h-4 w-4" />
-                    Editar perfil
-                  </Button>
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <InfoCard title="4" description="Eventos criados" />
-              <InfoCard title="12" description="Eventos participados" />
-              <InfoCard title="8" description="Avaliação Média" />
-            </div>
-
-            <div className="flex flex-col bg-[#18181b] border-[0.5px] border-[rgba(124,58,237,0.2)] py-6 px-7 rounded-lg justify-between mt-6">
-              <Label className="text-white text-2xl font-bold">Dados Pessoais</Label>
-
-              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 uppercase">
-                <div className="flex flex-col gap-2">
-                  <Label className="text-gray-500 font-normal">Nome</Label>
-                  <Input type="text" className="bg-black border-[0.5px] border-gray-500 h-12 text-white" value={userData.name} readOnly />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label className="text-gray-500 font-normal">Email</Label>
-                  <Input type="email" className="bg-black border-[0.5px] border-gray-500 h-12 text-white" value={userData.email} readOnly />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label className="text-gray-500 font-normal">Telefone</Label>
-                  <Input type="text" className="bg-black border-[0.5px] border-gray-500 h-12 text-white" value={userData.cellphone} readOnly />
-                </div>
+    <div className="min-h-screen bg-zinc-950">
+      <Page narrow>
+        <section className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+            <Avatar className="size-24 rounded-full ring-2 ring-brand/40">
+              {userData.avatar && <AvatarImage src={userData.avatar} alt="" className="object-cover" />}
+              <AvatarFallback className="bg-brand/15 text-3xl font-semibold text-brand-soft">{initials}</AvatarFallback>
+            </Avatar>
+            <div>
+              <h1 className="text-2xl leading-tight font-bold tracking-tight text-white sm:text-3xl">{userData.name}</h1>
+              <p className="mt-1 text-sm text-white/55">
+                @{userData.username} · no EventPlace desde{' '}
+                {new Date(userData.createdAt).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+              </p>
+              <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                <Badge variant="age">{userData.age === 'ADULT' ? 'Maior de 18' : 'Menor de 18'}</Badge>
+                <Badge variant={userData.isVerified ? 'success' : 'warning'}>
+                  {userData.isVerified ? 'E-mail confirmado' : 'E-mail não confirmado'}
+                </Badge>
               </div>
             </div>
           </div>
-        )
-      )}
+          <Button asChild variant="brand" size="xl" className="self-center sm:self-auto">
+            <Link to="/edit-profile">
+              <Pencil aria-hidden />
+              Editar perfil
+            </Link>
+          </Button>
+        </section>
+
+        <dl className="mt-5 grid grid-cols-3 gap-3">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5">
+              <dd className="text-2xl font-bold tabular-nums text-white sm:text-3xl">{stat.value}</dd>
+              <dt className="mt-1 text-xs leading-5 text-white/55 sm:text-sm">{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
+
+        <section className="mt-5 rounded-2xl border border-line bg-surface p-6">
+          <h2 className="text-lg font-semibold tracking-tight text-white">Dados pessoais</h2>
+          <dl className="mt-4 divide-y divide-line">
+            {details.map((item) => (
+              <div key={item.label} className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-6">
+                <dt className="text-sm text-white/55 sm:w-32 sm:shrink-0">{item.label}</dt>
+                <dd className="min-w-0 text-sm break-words text-white">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+            <Button asChild variant="subtle" size="lg">
+              <Link to="/profile/password">
+                <KeyRound aria-hidden />
+                Alterar senha
+              </Link>
+            </Button>
+          </div>
+        </section>
+      </Page>
     </div>
   )
 }

@@ -6,6 +6,12 @@ import api from '@/lib/api'
 import { CalendarDays, MapPin, Menu, PlusCircle, Search, Ticket } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
 import { DropdownAvatar } from '../dropdown-avatar'
 import { Logo } from '../logo'
 
@@ -45,30 +51,30 @@ export function Header() {
   }
 
   return (
-    <header className="sticky flex h-16 border-b border-purple-900/30 bg-zinc-950 lg:justify-around">
-      <div className="max-w-7xl flex items-center gap-4 justify-around w-full">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <Logo />
-        </Link>
+    <header className="sticky top-0 z-40 flex h-16 border-b border-line bg-zinc-950/90 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <Logo />
 
-        <form onSubmit={handleBuscar} className="relative hidden flex-1 sm:block max-w-2xl">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30 lg:width-full" />
+        <form onSubmit={handleBuscar} role="search" className="relative hidden max-w-md flex-1 lg:block">
+          <Search aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40" />
           <Input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar eventos, artistas..."
-            className="h-9 border-white/10 bg-white/5 pl-9 text-sm text-white placeholder:text-white/30 focus-visible:border-purple-500/50 focus-visible:ring-purple-500/20"
+            aria-label="Buscar eventos"
+            className="h-9 pl-9"
           />
         </form>
 
         <div className="flex items-center gap-4">
+          <nav className="hidden items-center gap-1 lg:flex">
           <Button
             asChild
             variant="ghost"
             size="sm"
             className={pathname === '/new-event'
-              ? 'text-purple-400 bg-purple-500/10 hover:bg-purple-500/15 hover:text-purple-300'
-              : 'text-white/60 hover:text-white hover:bg-white/6'
+              ? 'bg-white/8 text-white hover:bg-white/10'
+              : 'text-white/65 hover:bg-white/6 hover:text-white'
             }
           >
             <Link to="/new-event">
@@ -82,8 +88,8 @@ export function Header() {
             variant="ghost"
             size="sm"
             className={pathname === '/eventos'
-              ? 'text-purple-400 bg-purple-500/10 hover:bg-purple-500/15 hover:text-purple-300'
-              : 'text-white/60 hover:text-white hover:bg-white/6'
+              ? 'bg-white/8 text-white hover:bg-white/10'
+              : 'text-white/65 hover:bg-white/6 hover:text-white'
             }
           >
             <Link to="/eventos">
@@ -96,9 +102,9 @@ export function Header() {
             asChild
             variant="ghost"
             size="sm"
-            className={pathname === '/locais'
-              ? 'text-purple-400 bg-purple-500/10 hover:bg-purple-500/15 hover:text-purple-300'
-              : 'text-white/60 hover:text-white hover:bg-white/6'
+            className={pathname === '/local'
+              ? 'bg-white/8 text-white hover:bg-white/10'
+              : 'text-white/65 hover:bg-white/6 hover:text-white'
             }
           >
             <Link to="/local">
@@ -111,20 +117,21 @@ export function Header() {
             asChild
             variant="outline"
             size="sm"
-            className="hidden border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-purple-300 sm:flex"
+            className={`ml-2 flex border-brand/40 bg-brand/10 text-brand-soft hover:bg-brand/20 hover:text-white ${pathname === '/ticket' ? 'bg-brand/20 text-white' : ''}`}
           >
             <Link to="/ticket">
               <Ticket className="h-4 w-4" />
               Ingressos
               {ticketsCount > 0 && (
-                <span className="ml-1 flex h-4 w-4 items-center justify-center rounded-full bg-purple-600 text-[10px] font-bold text-white">
+                <span className="ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold tabular-nums text-white">
                   {ticketsCount}
                 </span>
               )}
             </Link>
           </Button>
 
-          <div className="hidden h-5 w-px bg-white/10 sm:block" />
+          <div className="mx-2 h-5 w-px bg-white/10" />
+          </nav>
 
           <DropdownAvatar>
             <Avatar className="border-white/10 bg-white/5 cursor-pointer">
@@ -135,15 +142,38 @@ export function Header() {
                   className="object-cover"
                 />
               ) : (
-                <AvatarFallback className="bg-gray-900 border-2 border-[#7C3AED]">
+                <AvatarFallback className="bg-brand/15 text-sm font-semibold text-brand-soft ring-1 ring-brand/40">
                   {initials}
                 </AvatarFallback>
               )}
             </Avatar>
           </DropdownAvatar>
-          <Button variant="ghost" size="icon" className="text-white/60 sm:hidden">
-            <Menu className="h-5 w-5" />
-          </Button>
+          {/* No celular e no tablet, os links ficam neste menu. */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="cursor-pointer text-white/60 lg:hidden" aria-label="Abrir menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 border-line bg-surface text-white">
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/eventos')}>
+                <Search className="h-4 w-4" />
+                Buscar eventos
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/new-event')}>
+                <PlusCircle className="h-4 w-4" />
+                Criar evento
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/local')}>
+                <MapPin className="h-4 w-4" />
+                Locais
+              </DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/ticket')}>
+                <Ticket className="h-4 w-4" />
+                Ingressos{ticketsCount > 0 ? ` (${ticketsCount})` : ''}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

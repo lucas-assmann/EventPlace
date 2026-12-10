@@ -27,16 +27,19 @@ export function Register() {
   const [formData, setFormData] = useState<Partial<RegisterDTO>>({})
   const [open, setOpen] = useState(false)
   const [dialogError, setDialogError] = useState('')
+  const [verified, setVerified] = useState(false)
 
   const fieldErrors = ['email', 'username']
 
   async function sendToBackend(data: RegisterDTO) {
     try {
-      await api.post('/user', {
+      const { data: created } = await api.post<{ verified: boolean }>('/user', {
         ...data,
         birthDate: data.birthDate.toISOString(),
         cep: data.cep.replace(/\D/g, ''),
       })
+      // Na demonstração publicada, a conta já nasce confirmada.
+      setVerified(created.verified)
       setDialogError('')
       setOpen(true)
     } catch (err) {
@@ -91,7 +94,7 @@ export function Register() {
               <svg
                 viewBox="0 0 64 64"
                 aria-hidden="true"
-                className="absolute inset-0 h-full w-full text-[#7C3AE0]"
+                className="absolute inset-0 h-full w-full text-brand"
               >
                 <path
                   d="M32 6 58 54H6L32 6Z"
@@ -107,8 +110,8 @@ export function Register() {
             </div>
 
             <TypographyH2 className="mb-4 border-0 p-0 font-semibold leading-tight tracking-tight text-white">
-              Bem Vindo ao{' '}
-              <TypographyP className="text-[#7C3AE0] text-3xl font-bold">EventPlace</TypographyP>
+              Bem-vindo ao{' '}
+              <TypographyP className="text-brand text-3xl font-bold">EventPlace</TypographyP>
             </TypographyH2>
             <TypographyMuted className="mx-auto max-w-lg text-sm leading-6 text-white/70">
               Crie sua conta para começar a explorar eventos incríveis e encontrar o que mais combina com você.
@@ -129,6 +132,7 @@ export function Register() {
                 open={open}
                 onOpenChange={setOpen}
                 dialogError={dialogError}
+                verified={verified}
               />
             )}
           </div>

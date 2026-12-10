@@ -13,7 +13,11 @@ import type { Request } from 'express';
 import { extractTokenFromHeader } from 'src/utils/auth.utils';
 import { Public } from 'src/utils/public.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdatePasswordDto, UpdateUserDto } from './dto/update-user.dto';
+import {
+  ChangeEmailDto,
+  UpdatePasswordDto,
+  UpdateUserDto,
+} from './dto/update-user.dto';
 import { UserService } from './user.service';
 
 interface AuthRequest extends Request {
@@ -67,6 +71,15 @@ export class UserController {
       id,
       updatePasswordDto.password,
       updatePasswordDto.oldPassword,
+    );
+  }
+
+  @Put('email')
+  changeEmail(@Req() request: AuthRequest, @Body() dto: ChangeEmailDto) {
+    return this.userService.requestEmailChange(
+      request.user.id,
+      dto.email,
+      dto.password,
     );
   }
 

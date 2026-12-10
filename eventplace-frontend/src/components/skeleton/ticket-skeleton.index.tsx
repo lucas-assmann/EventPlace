@@ -1,30 +1,22 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
+// Mesmo formato do TicketCard: canhoto com a data e o corpo.
 export function TicketCardSkeleton() {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-white/7 bg-zinc-950 px-5 py-4">
-      <div className="flex items-center gap-4">
-        <Skeleton className="h-10 w-10 rounded-lg bg-zinc-800/60" />
-        <div className="flex flex-col gap-1.5">
-          <Skeleton className="h-4 w-28 bg-zinc-800/60" />
-          <Skeleton className="h-3 w-20 bg-zinc-800/60" />
-        </div>
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface sm:flex-row" aria-hidden>
+      <div className="flex items-center gap-3 border-b border-dashed border-white/12 px-5 py-3 sm:w-28 sm:flex-col sm:justify-center sm:border-r sm:border-b-0 sm:py-5">
+        <Skeleton className="h-8 w-10" />
+        <Skeleton className="h-4 w-14" />
       </div>
-
-      <div className="flex items-center gap-6">
-        <div className="hidden flex-col items-end gap-1 sm:flex border-r-2 border-white/10 pr-6 h-10 justify-center">
-          <Skeleton className="h-2.5 w-16 bg-zinc-800/60" />
-          <Skeleton className="h-3 w-20 bg-zinc-800/60" />
+      <div className="flex flex-1 flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-6 w-16" />
+          <Skeleton className="h-5 w-56" />
+          <Skeleton className="h-4 w-40" />
         </div>
-
-        <div className="hidden flex-col items-end gap-1 sm:flex border-r-2 border-white/10 pr-6 h-10 justify-center">
-          <Skeleton className="h-2.5 w-16 bg-zinc-800/60" />
-          <Skeleton className="h-3 w-20 bg-zinc-800/60" />
-        </div>
-
-        <div className="hidden flex-col items-end gap-1 sm:flex">
-          <Skeleton className="h-2.5 w-12 bg-zinc-800/60" />
-          <Skeleton className="h-5 w-20 rounded-full bg-zinc-800/60" />
+        <div className="space-y-2 sm:flex sm:flex-col sm:items-end">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-6 w-36" />
         </div>
       </div>
     </div>

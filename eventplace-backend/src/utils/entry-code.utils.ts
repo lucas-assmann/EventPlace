@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 
-const entryCode = randomBytes(6).toString('hex').toUpperCase();
-
-export { entryCode };
+// Gera um código novo a cada chamada: 12 caracteres hexadecimais.
+export function generateEntryCode(): string {
+  return randomBytes(6).toString('hex').toUpperCase();
+}

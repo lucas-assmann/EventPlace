@@ -6,6 +6,8 @@ export interface TicketTypeDTO {
   ticketTypeId: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
   paymentCode: string | null;
+  entryCode: string;
+  entryStatus: 'NOT_ENTERED' | 'ENTERED';
   ticketType: {
     id: string;
     name: string;
@@ -27,4 +29,5 @@ export interface TicketDTO {
   createdAt: string;
   ticketTypeId: string;
   status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+  entryStatus: 'NOT_ENTERED' | 'ENTERED';
 }

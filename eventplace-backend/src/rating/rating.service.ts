@@ -6,7 +6,7 @@ import {
 } from 'generated/prisma/client';
 import {
   CannotRateException,
-  UnauthorizedExceptionRoute,
+  EventNotFoundException,
 } from 'src/errors/user.error';
 import { PrismaService } from 'src/prisma.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
@@ -23,7 +23,7 @@ export class RatingService {
     });
 
     if (!event) {
-      throw new UnauthorizedExceptionRoute();
+      throw new EventNotFoundException();
     }
 
     if (event.status !== EventStatus.FINISHED) {
@@ -46,17 +46,12 @@ export class RatingService {
         userId,
         status: Status_Ticket.CONFIRMED,
         entryStatus: EntryStatus.ENTERED,
-      },
-      include: {
-        ticketType: true,
+        isCourtesy: false,
+        ticketType: { eventId },
       },
     });
 
     if (!ticket) {
-      return { canRate: false };
-    }
-
-    if (ticket.ticketType.eventId !== eventId) {
       return { canRate: false };
     }
 
@@ -76,6 +71,28 @@ export class RatingService {
     };
   }
 
+  async findByEvent(eventId: string) {
+    const ratings = await this.prisma.rating.findMany({
+      where: { eventId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        stars: true,
+        comment: true,
+        createdAt: true,
+        // De quem avaliou, só o nome e o avatar.
+        user: { select: { name: true, avatar: true } },
+      },
+    });
+
+    const average = ratings.length
+      ? ratings.reduce((total, rating) => total + rating.stars, 0) /
+        ratings.length
+      : null;
+
+    return { average, count: ratings.length, ratings };
+  }
+
   async create(dto: CreateRatingDto, userId: string) {
     const canRate = await this.canRate(dto.eventId, userId);
 
@@ -83,13 +100,31 @@ export class RatingService {
       throw new CannotRateException();
     }
 
-    return this.prisma.rating.create({
-      data: {
-        eventId: dto.eventId,
-        userId,
-        stars: dto.stars,
-        comment: dto.comment,
-      },
+    // A nota do organizador (exibida nos cards) é a média das avaliações de
+    // todos os eventos dele. Antes ela nunca era atualizada e ficava em 0.
+    return this.prisma.$transaction(async (tx) => {
+      const rating = await tx.rating.create({
+        data: {
+          eventId: dto.eventId,
+          userId,
+          stars: dto.stars,
+          comment: dto.comment,
+        },
+        include: { event: { select: { userId: true } } },
+      });
+
+      const organizerId = rating.event.userId;
+      const { _avg } = await tx.rating.aggregate({
+        where: { event: { userId: organizerId } },
+        _avg: { stars: true },
+      });
+
+      await tx.user.update({
+        where: { id: organizerId },
+        data: { rating: _avg.stars ?? 0 },
+      });
+
+      return rating;
     });
   }
 }

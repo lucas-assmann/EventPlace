@@ -76,23 +76,18 @@ export function LocationStep({ onNext }: Props) {
           <LoginField id="number" label="Número" type="text" placeholder="Número" required {...register('number')} />
           {errors.number && <span className="text-sm text-red-400">{errors.number.message}</span>}
         </div>
-      </div>
 
-      <div>
-        <LoginField
-          id="complement"
-          label="Complemento"
-          type="text"
-          placeholder="Complemento"
-          {...register('complement')}
-        />
-        {errors.complement && <span className="text-sm text-red-400">{errors.complement.message}</span>}
+        <div>
+          <LoginField id="complement" label="Complemento (opcional)" type="text" placeholder="Apto, bloco, sala" {...register('complement')} />
+          {errors.complement && <span className="text-sm text-red-400">{errors.complement.message}</span>}
+        </div>
       </div>
 
       <Button
         type="submit"
-        variant="outline"
-        className="cursor-pointer mt-2 h-10 w-full border-white/30 bg-white text-sm font-semibold text-black hover:bg-white/90 hover:text-black"
+        variant="brand"
+        size="xl"
+        className="mt-2 w-full cursor-pointer"
       >
         Próximo
       </Button>

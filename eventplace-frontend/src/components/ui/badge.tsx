@@ -4,38 +4,29 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// Todas as tags do app têm a mesma altura, cantos e peso. Os estados
+// (status) levam um ponto na cor do estado; classificações usam contorno.
+const dot = "before:size-1.5 before:shrink-0 before:rounded-full before:bg-current"
+
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-md border px-2 text-xs leading-none font-medium whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-brand/40 [&>svg]:pointer-events-none [&>svg]:size-3.5!",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        secondary:
-          "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
-        destructive:
-          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
-        outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        ghost:
-          "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
-        success: "bg-green-500/10 text-green-500 focus-visible:ring-green-500/20 dark:bg-green-500/20 dark:focus-visible:ring-green-500/40 [a]:hover:bg-green-500/20",
-        warning: "bg-yellow-500/10 text-yellow-500 focus-visible:ring-yellow-500/20 dark:bg-yellow-500/20 dark:focus-visible:ring-yellow-500/40 [a]:hover:bg-yellow-500/20",
-        info: "bg-blue-500/10 text-blue-500 focus-visible:ring-blue-500/20 dark:bg-blue-500/20 dark:focus-visible:ring-blue-500/40 [a]:hover:bg-blue-500/20",
-        adult:
-          "bg-red-500/10 text-red-500 border border-red-500/20",
-
-        free:
-          "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20",
-
-        willHappen:
-          "bg-sky-500/10 text-sky-500 border border-sky-500/20",
-
-        ongoing:
-          "bg-green-500/10 text-green-500 border border-green-500/20",
-
-        finished:
-          "bg-zinc-500/10 text-zinc-400 border border-zinc-500/20",
+        default: "border-transparent bg-brand text-white",
+        secondary: "border-line bg-white/5 text-white/70",
+        outline: "border-white/15 bg-transparent text-white/70",
+        brand: "border-brand/30 bg-brand/10 text-brand-soft",
+        age: "border-white/15 bg-transparent text-white/75",
+        destructive: `${dot} border-red-500/25 bg-red-500/10 text-red-300`,
+        success: `${dot} border-emerald-500/25 bg-emerald-500/10 text-emerald-300`,
+        warning: `${dot} border-amber-500/25 bg-amber-500/10 text-amber-300`,
+        info: `${dot} border-sky-500/25 bg-sky-500/10 text-sky-300`,
+        willHappen: `${dot} border-sky-500/25 bg-sky-500/10 text-sky-300`,
+        ongoing: `${dot} border-emerald-500/25 bg-emerald-500/10 text-emerald-300`,
+        finished: `${dot} border-white/10 bg-white/5 text-white/55`,
+        ghost: "border-transparent hover:bg-white/5",
+        link: "border-transparent text-brand-soft underline-offset-4 hover:underline",
       },
     },
     defaultVariants: {
@@ -63,4 +54,4 @@ function Badge({
   )
 }
 
-export { Badge, badgeVariants }
+export { Badge }

@@ -13,6 +13,7 @@ import {
   TypographyP,
 } from '@/components/ui/typography'
 import api from '@/lib/api'
+import { hasEdgeSpaces, PASSWORD_EDGE_SPACE_MESSAGE } from '@/lib/credentials'
 import { useAuth } from '@/lib/use-auth'
 import axios from 'axios'
 import { Eye, EyeOff, Mail } from 'lucide-react'
@@ -53,7 +54,7 @@ export function Login() {
         <LoginImagePanel
           imageSrc={loginImage}
           imageSrcs={[loginImage, heroImage]}
-          title={<>Encontre seu próximo <span className="text-[#7C3AED] font-bold">evento</span> sem perder tempo.</>}
+          title={<>Encontre seu próximo <span className="font-bold text-brand-soft">evento</span> sem perder tempo.</>}
         />
       }
     >
@@ -62,7 +63,7 @@ export function Login() {
           <svg
             viewBox="0 0 64 64"
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full text-[#7C3AE0]"
+            className="absolute inset-0 h-full w-full text-brand"
           >
             <path
               d="M32 6 58 54H6L32 6Z"
@@ -79,7 +80,7 @@ export function Login() {
 
         <div className="w-full max-w-97.5 text-left">
           <TypographyH2 className="mb-4 border-0 p-0 text-4xl font-semibold leading-tight tracking-tight text-white">
-            Bem Vindo de volta!
+            Bem-vindo de volta!
           </TypographyH2>
           <TypographyMuted className="max-w-sm text-sm leading-6 text-white/60">
             Faça login no EventPlace e continue descobrindo eventos perfeitos para sua próxima noite incrível.
@@ -92,9 +93,9 @@ export function Login() {
                 label="Email"
                 type="email"
                 placeholder="Digite seu email"
-                {...register('email')}
+                {...register('email', { setValueAs: (value: string) => value.trim() })}
               />
-              {errors.email && <span className="text-sm text-red-400">{errors.email.message}</span>}
+              {errors.email && <span className="text-sm text-red-300">{errors.email.message}</span>}
             </div>
 
             <div>
@@ -114,15 +115,18 @@ export function Login() {
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 }
-                {...register('password')}
+                {...register('password', {
+                  validate: (value) => !hasEdgeSpaces(value) || PASSWORD_EDGE_SPACE_MESSAGE,
+                })}
               />
-              {errors.password && <span className="text-sm text-red-400">{errors.password.message}</span>}
+              {errors.password && <span className="text-sm text-red-300">{errors.password.message}</span>}
             </div>
 
             <Button
               type="submit"
-              variant="outline"
-              className="cursor-pointer mt-2 h-10 w-full border-white/30 bg-white text-sm font-semibold text-black hover:bg-white/90 hover:text-black"
+              variant="brand"
+              size="xl"
+              className="mt-2 w-full cursor-pointer"
             >
               Entrar
             </Button>
@@ -143,14 +147,8 @@ export function Login() {
             <TypographyP className="text-sm font-medium leading-none text-white/70">
               Novo na plataforma?
             </TypographyP>
-            <Button
-              asChild
-              variant="event"
-              className="mt-2 group relative h-10 w-full overflow-hidden"
-            >
-              <Link to="/register">
-                <span className="relative">Crie sua conta agora!</span>
-              </Link>
+            <Button asChild variant="subtle" size="xl" className="mt-2 w-full">
+              <Link to="/register">Criar conta</Link>
             </Button>
           </div>
         </div>

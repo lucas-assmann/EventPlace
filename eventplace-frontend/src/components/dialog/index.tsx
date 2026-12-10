@@ -50,8 +50,8 @@ const variantStyles: Record<Variant, {
     label: 'Atenção'
   },
   info: {
-    badge: 'border-violet-500/40 bg-violet-500/10 text-violet-100',
-    icon: 'border-violet-500/35 bg-violet-500/15 text-violet-100',
+    badge: 'border-brand/40 bg-brand/10 text-white',
+    icon: 'border-brand/35 bg-brand/15 text-white',
     title: 'text-white',
     glow: 'bg-[radial-gradient(circle_at_top_left,rgba(124,58,237,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(124,58,237,0.12),transparent_30%)]',
     label: 'Confirmação'
@@ -79,10 +79,10 @@ export function DialogDemo({
       {button && <DialogTrigger asChild>{button}</DialogTrigger>}
       <DialogContent
         showCloseButton={false}
-        className={`w-full overflow-hidden rounded-[28px] border border-violet-400/20 bg-[#09060f]/95 p-0 text-white shadow-[0_32px_90px_-28px_rgba(124,58,237,0.7)] backdrop-blur-xl sm:max-w-lg ${styles.glow}`}
+        className={`w-full overflow-hidden rounded-[28px] border border-line bg-surface p-0 text-white backdrop-blur-xl sm:max-w-lg ${styles.glow}`}
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(124,58,237,0.18),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(255,255,255,0.08),transparent_25%)]" />
-        <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-violet-300/70 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-brand-soft/50 to-transparent" />
 
         <div className="relative p-5 sm:p-6">
           <DialogHeader className="gap-4">
@@ -126,9 +126,9 @@ export function DialogDemo({
                       border
                       bg-zinc-900
                       text-zinc-200
-                      hover:border-violet-500
-                      hover:bg-violet-500/15
-                      hover:text-violet-100
+                      hover:border-brand
+                      hover:bg-brand/15
+                      hover:text-white
                       transition-all
                       duration-200
                       cursor-pointer
@@ -148,12 +148,12 @@ export function DialogDemo({
                       h-10
                       rounded-xl
                       border
-                      border-violet-500/25
+                      border-line
                       bg-zinc-900
                       text-zinc-200
-                      hover:border-violet-500
-                      hover:bg-violet-500/15
-                      hover:text-violet-100
+                      hover:border-brand
+                      hover:bg-brand/15
+                      hover:text-white
                       transition-all
                       duration-200
                       cursor-pointer

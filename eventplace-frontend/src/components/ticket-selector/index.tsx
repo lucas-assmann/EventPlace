@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Ticket, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { RadioGroupField, type RadioOption } from "../radio-group";
+import { formatPrice } from "@/lib/utils";
+
+type ApiError = { response?: { data?: { error?: string; message?: string } } };
 
 export interface TicketOption {
   id: string;
@@ -23,30 +26,32 @@ export function TicketSelector({
   const [selected, setSelected] = useState(tickets[0].id);
   const [loading, setLoading] = useState(false);
   const [ageDialogOpen, setAgeDialogOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const selectedTicket = tickets.find((t) => t.id === selected)!;
 
   const options: RadioOption[] = tickets.map((ticket) => ({
     id: ticket.id,
     label: ticket.name,
-    description: `${ticket.available} disponíveis`,
-    badge: `R$ ${ticket.price}`,
+    description: ticket.available > 0 ? `${ticket.available} disponíveis` : "Esgotado",
+    badge: formatPrice(ticket.price),
   }));
 
   async function handleBuy() {
     try {
       setLoading(true);
+      setError(null);
 
       await onBuy?.(selectedTicket);
-    } catch (error: any) {
-      console.log(error.response?.data);
+    } catch (err: unknown) {
+      const data = (err as ApiError).response?.data;
 
-      if (error.response?.data?.error === "ENOUGH_AGE") {
+      if (data?.error === "ENOUGH_AGE") {
         setAgeDialogOpen(true);
         return;
       }
 
-      alert(error.response?.data?.message ?? "Erro ao comprar ingresso.");
+      setError(data?.message ?? "Erro ao comprar ingresso.");
     } finally {
       setLoading(false);
     }
@@ -54,9 +59,9 @@ export function TicketSelector({
 
   return (
     <>
-      <div className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-        <h2 className="text-base font-semibold text-white">
-          Selecionar ingresso
+      <div className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5">
+        <h2 className="text-lg font-semibold tracking-tight text-white">
+          Ingressos
         </h2>
 
         <RadioGroupField
@@ -65,24 +70,28 @@ export function TicketSelector({
           onValueChange={setSelected}
         />
 
-        <div className="border-t border-white/7 pt-4">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="text-sm text-white/50">Total</span>
+        <div className="border-t border-line pt-5">
+          <div className="mb-4 flex items-baseline justify-between">
+            <span className="text-sm text-white/55">Total</span>
 
-            <span className="text-lg font-bold text-white">
-              R$ {selectedTicket.price}
+            <span className="text-xl font-semibold tabular-nums text-white">
+              {formatPrice(selectedTicket.price)}
             </span>
           </div>
 
           <Button
             onClick={handleBuy}
-            disabled={loading}
-            className="w-full cursor-pointer bg-purple-600 font-semibold text-white hover:bg-purple-500"
+            disabled={loading || selectedTicket.available <= 0}
+            variant="brand"
+            size="xl"
+            className="w-full cursor-pointer"
           >
-            <Ticket className="mr-2 h-4 w-4" />
+            <Ticket aria-hidden />
 
             {loading ? "Comprando..." : "Comprar ingresso"}
           </Button>
+
+          {error && <p className="mt-3 text-center text-sm text-red-400">{error}</p>}
         </div>
       </div>
 

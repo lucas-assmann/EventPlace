@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { Transporter } from 'nodemailer';
@@ -11,16 +12,34 @@ interface TicketEmailData {
   eventName: string;
   day: string;
   price: number;
+  entryCode: string;
+}
+
+// Os dados entram no HTML do e-mail como texto, nunca como marcação.
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 @Injectable()
 export class EmailService {
   private transporter: Transporter;
+  private readonly logger = new Logger(EmailService.name);
+  private readonly isConfigured: boolean;
 
   constructor(
     private configService: ConfigService,
     private prisma: PrismaService,
   ) {
+    this.isConfigured = Boolean(
+      this.configService.get('GMAIL_USER') &&
+      this.configService.get('GMAIL_APP_PASSWORD'),
+    );
+
     this.transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -30,18 +49,53 @@ export class EmailService {
     });
   }
 
-  async sendEmail(email: string, userId: string) {
-    const code = Math.floor(Math.random() * 10000)
-      .toString()
-      .padStart(4, '0');
+  // Na demonstração publicada não há serviço de e-mail: com
+  // EMAIL_VERIFICATION=off, o cadastro já nasce confirmado e a troca de
+  // e-mail vale na hora, sem link.
+  get verificationDisabled(): boolean {
+    return this.configService.get<string>('EMAIL_VERIFICATION') === 'off';
+  }
 
-    const url = `http://localhost:5173/confirm-email?code=${code}`;
+  // Sem o Gmail configurado (desenvolvimento), o e-mail não sai e o
+  // conteúdo importante aparece no console da API.
+  private async deliver(
+    options: nodemailer.SendMailOptions & { to: string },
+    consoleSummary: string,
+  ) {
+    if (!this.isConfigured) {
+      this.logger.warn(
+        `E-mail não configurado. Para ${options.to}: ${consoleSummary}`,
+      );
+      return;
+    }
 
-    await this.transporter.sendMail({
-      from: this.configService.get('GMAIL_USER'),
-      to: email,
-      subject: 'Verificação de email',
-      html: `
+    await this.transporter.sendMail(options);
+  }
+
+  // Sem newEmail: verificação do cadastro, enviada para `email`.
+  // Com newEmail: troca de e-mail, enviada para o e-mail novo.
+  async sendEmail(email: string, userId: string, newEmail?: string) {
+    const code = randomBytes(32).toString('hex');
+
+    await this.prisma.user_verification.deleteMany({ where: { userId } });
+    await this.prisma.user_verification.create({
+      data: {
+        code,
+        userId,
+        newEmail,
+      },
+    });
+
+    const frontendUrl =
+      this.configService.getOrThrow<string>('API_FRONTEND_URL');
+    const url = `${frontendUrl}/confirm-email?code=${code}`;
+
+    await this.deliver(
+      {
+        from: this.configService.get('GMAIL_USER'),
+        to: newEmail ?? email,
+        subject: newEmail ? 'Confirme seu novo email' : 'Verificação de email',
+        html: `
         <!DOCTYPE html>
         <html lang="pt-BR">
         <head>
@@ -109,23 +163,36 @@ export class EmailService {
         </body>
         </html>
         `,
-    });
-
-    await this.prisma.user_verification.create({
-      data: {
-        code,
-        userId,
       },
-    });
+      `link de verificacao ${url}`,
+    );
   }
 
-  async sendTicketEmail(data: TicketEmailData) {
-    const { email, title, ticketType, eventName, day, price } = data;
-    await this.transporter.sendMail({
-      from: this.configService.get('GMAIL_USER'),
-      to: email,
-      subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
-      html: `<p>Olá, ${title}!</p><p>A compra do ingresso ${ticketType} no valor de R$ ${price.toFixed(2)} do evento ${eventName} no dia ${day} foi efetuada com sucesso!</p>`,
-    });
+  // Devolve se o e-mail saiu. O pagamento já está confirmado quando ele é
+  // enviado: uma falha no Gmail não pode virar erro 500 para quem pagou.
+  async sendTicketEmail(data: TicketEmailData): Promise<boolean> {
+    const { email, title, ticketType, eventName, day, price, entryCode } = data;
+    if (!this.isConfigured) {
+      await this.deliver(
+        { to: email },
+        `ingresso ${ticketType} de ${eventName} confirmado, código de entrada ${entryCode}`,
+      );
+      return false;
+    }
+    try {
+      await this.deliver(
+        {
+          from: this.configService.get('GMAIL_USER'),
+          to: email,
+          subject: `Compra de ingresso para ${eventName} efetuada com sucesso!`,
+          html: `<p>Olá, ${escapeHtml(title)}!</p><p>A compra do ingresso ${escapeHtml(ticketType)} no valor de R$ ${price.toFixed(2)} do evento ${escapeHtml(eventName)} no dia ${escapeHtml(day)} foi efetuada com sucesso!</p><p>Código de entrada: <strong>${escapeHtml(entryCode)}</strong>. Mostre esse código na portaria.</p>`,
+        },
+        `ingresso ${ticketType} de ${eventName} confirmado, código de entrada ${entryCode}`,
+      );
+      return true;
+    } catch (error) {
+      this.logger.error(`Falha ao enviar o ingresso para ${email}`, error);
+      return false;
+    }
   }
 }

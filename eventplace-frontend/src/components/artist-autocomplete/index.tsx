@@ -103,12 +103,12 @@ export function ArtistAutocomplete({ selected, onChange }: ArtistAutocompletePro
                 key={artist.id}
                 type="button"
                 onClick={() => handleSelect(artist)}
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white hover:bg-purple-500/10 cursor-pointer"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-white hover:bg-brand/10 cursor-pointer"
               >
                 {artist.avatar ? (
                   <img src={artist.avatar} alt={artist.username} className="h-6 w-6 rounded-full object-cover" />
                 ) : (
-                  <div className="h-6 w-6 rounded-full bg-purple-500/20" />
+                  <div className="h-6 w-6 rounded-full bg-brand/20" />
                 )}
                 <div className="flex flex-col">
                   <span className="text-sm">{artist.name}</span>
@@ -124,7 +124,7 @@ export function ArtistAutocomplete({ selected, onChange }: ArtistAutocompletePro
           {selected.map((artist) => (
             <div
               key={artist.id}
-              className="flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs text-white"
+              className="flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs text-white"
             >
               @{artist.username}
               <button
