@@ -4,7 +4,7 @@
 // @eventplace.demo e tudo o que pertence a elas). Pode rodar quantas vezes
 // for preciso; as datas são relativas ao momento em que ele roda, então
 // rodar de novo também "renova" a demonstração.
-import 'dotenv/config';
+import { existsSync } from 'fs';
 import { randomBytes } from 'crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
@@ -12,6 +12,9 @@ import { PrismaClient } from 'generated/prisma/client';
 import { generateEntryCode } from 'src/utils/entry-code.utils';
 import { hashPassword } from 'src/utils/hash.password';
 import { DEMO_EMAIL_DOMAIN, DEMO_PASSWORD } from './demo-accounts';
+
+// Local, as variáveis vêm do .env; no Render, do próprio serviço.
+if (existsSync('.env')) process.loadEnvFile('.env');
 
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
