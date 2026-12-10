@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
 import type { EventDTO } from "@/interface/event-interface";
 import {
-  Calendar,
-  CheckCircle,
-  CircleCheckBig,
+  CalendarDays,
   MapPin,
+  ScanLine,
   Play,
   Square,
   Ticket,
@@ -16,8 +15,7 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DialogDemo } from "../dialog";
-import { AgeTag, StatusTag } from "@/components/event-tags";
-import { TypographyP } from "../ui/typography";
+import { EventTags } from "@/components/event-tags";
 
 interface MyEventCardProps extends EventDTO {
   onStart: (id: string) => void;
@@ -50,6 +48,7 @@ export function MyEventCard({
 
   const isFinished = status === "FINISHED";
 
+
   // A API só aceita iniciar a partir de 2 horas antes do horário marcado.
   // O horário de agora é lido uma vez, ao montar o card (regra de pureza do React).
   const [now] = useState(() => Date.now());
@@ -57,174 +56,124 @@ export function MyEventCard({
   const tooEarly = startsAt.getTime() > now;
 
   return (
-    <div
-      className={`group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200 ${isFinished
-        ? "border-zinc-800 bg-zinc-950 opacity-70 grayscale"
-        : "border-white/7 bg-zinc-950 hover:-translate-y-0.5 hover:border-purple-500/40"
-        }`}
-    >
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
       {banner && !bannerFailed ? (
         <img
           src={banner}
-          alt={title}
+          alt=""
           onError={() => setBannerFailed(true)}
-          className={`h-48 w-full object-cover transition-all duration-300 ${isFinished ? "brightness-50 grayscale" : ""
-            }`}
+          className={`aspect-[16/9] w-full object-cover ${isFinished ? "opacity-60 grayscale" : ""}`}
         />
       ) : (
-        <div
-          className={`flex h-48 w-full items-center justify-center bg-linear-to-br from-zinc-900 to-purple-950/50 ${isFinished ? "brightness-75" : ""
-            }`}
-        >
-          <Ticket className="h-12 w-12 text-purple-400/30" />
+        <div className="flex aspect-[16/9] w-full items-center justify-center bg-linear-to-br from-surface-2 to-brand/15">
+          <Ticket aria-hidden className="size-10 text-brand-soft/40" />
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex gap-2">
-          <StatusTag status={status} />
-            <AgeTag age={appropriate_age} />
+      <div className="flex flex-1 flex-col p-4">
+        <EventTags status={status} age={appropriate_age} />
+
+        <h3 className="mt-3 line-clamp-2 text-lg leading-snug font-semibold tracking-tight text-white">
+          <Link to={`/event/${id}`} className="hover:text-brand-soft">{title}</Link>
+        </h3>
+
+        <div className="mt-3 flex flex-col gap-1.5 text-sm text-white/65">
+          <span className="flex items-center gap-2">
+            <CalendarDays aria-hidden className="size-4 shrink-0 text-brand-soft" />
+            {new Date(date).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" })}
+          </span>
+          <span className="flex items-center gap-2">
+            <MapPin aria-hidden className="size-4 shrink-0 text-brand-soft" />
+            <span className="truncate">
+              {localization?.[0] ? `${localization[0].city}, ${localization[0].state}` : "Local não informado"}
+            </span>
+          </span>
         </div>
 
-        <TypographyP className="text-xl font-bold text-white">
-          {title}
-        </TypographyP>
+        <dl className="mt-4 mb-5 grid grid-cols-2 gap-2">
+          <div className="rounded-lg bg-white/[0.04] px-3 py-2">
+            <dt className="text-xs text-white/50">Disponíveis</dt>
+            <dd className="text-base font-semibold tabular-nums text-white">
+              {availableTickets.toLocaleString("pt-BR")}
+              <span className="text-xs font-normal text-white/45"> de {max_person_quantity.toLocaleString("pt-BR")}</span>
+            </dd>
+          </div>
+          <div className="rounded-lg bg-white/[0.04] px-3 py-2">
+            <dt className="text-xs text-white/50">Check-ins</dt>
+            <dd className="text-base font-semibold tabular-nums text-white">{(totalCheckins ?? 0).toLocaleString("pt-BR")}</dd>
+          </div>
+        </dl>
 
-        <div className="flex items-center gap-1.5 text-xs text-white/40">
-          <MapPin className="h-3 w-3" />
-          {localization?.[0]
-            ? `${localization[0].street}, ${localization[0].city}`
-            : "Local não informado"}
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs text-white/35">
-          <Calendar className="h-3 w-3" />
-          {new Date(date).toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs text-white/35">
-          <Ticket className="h-3 w-3" />
-          {max_person_quantity} capacidade máxima
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs text-white/35">
-          <CheckCircle className="h-3 w-3" />
-          <TypographyP className="text-xs text-white/40">
-            {availableTickets} {availableTickets === 1 ? "ingresso disponível" : "ingressos disponíveis"}
-          </TypographyP>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-white/40">
-          <CircleCheckBig className="h-3 w-3 text-green-400" />
-          {totalCheckins} {totalCheckins === 1 ? "check-in realizado" : "check-ins realizados"}
-        </div>
-
-        <div className="mt-auto border-t border-white/6 pt-3">
+        <div className="mt-auto flex flex-col gap-2 border-t border-line pt-4">
           {status === "WILL_HAPPEN" && (
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => setOpenStart(true)}
-                  disabled={tooEarly}
-                  title={tooEarly ? "O evento só pode ser iniciado 2 horas antes do horário" : undefined}
-                  className="flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Play className="mr-2 h-4 w-4" />
-                  Iniciar
-                </Button>
-
-                <Button
-                  variant="destructive"
-                  className="flex-1 cursor-pointer"
-                  onClick={() => setOpenDelete(true)}
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Excluir
-                </Button>
-              </div>
-
+            <>
+              <Button
+                onClick={() => setOpenStart(true)}
+                disabled={tooEarly}
+                variant="brand"
+                size="xl"
+                className="w-full cursor-pointer disabled:cursor-not-allowed"
+              >
+                <Play aria-hidden />
+                Iniciar evento
+              </Button>
               {tooEarly && (
-                <p className="text-center text-xs text-white/40">
-                  Pode ser iniciado a partir de{" "}
+                <p className="text-center text-xs text-white/50">
+                  Disponível a partir de{" "}
                   {startsAt.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
                 </p>
               )}
-
-              <Button
-                asChild
-                variant="outline"
-                className="w-full border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-white"
-              >
-                <Link to={`/event/${id}/edit`}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Editar
-                </Link>
-              </Button>
-            </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild variant="subtle" size="lg" className="cursor-pointer">
+                  <Link to={`/event/${id}/edit`}>
+                    <Pencil aria-hidden />
+                    Editar
+                  </Link>
+                </Button>
+                <Button variant="danger" size="lg" className="cursor-pointer" onClick={() => setOpenDelete(true)}>
+                  <Trash2 aria-hidden />
+                  Excluir
+                </Button>
+              </div>
+            </>
           )}
 
           {status === "ONGOING" && (
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-2">
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="flex-1 border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-white"
-                >
-                  <Link to={`/event/checkins/${id}`}>
-                    <Users className="mr-2 h-4 w-4" />
-                    Ver check-ins
-                  </Link>
-                </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="flex-1 border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-white"
-                >
-                  <Link to={`/ticket/check-in/${id}`}>
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    Check-in
-                  </Link>
-                </Button>
-
-              </div>
-
-              {/* Durante o evento, só descrição, banner e telefone mudam. */}
-              <Button
-                asChild
-                variant="outline"
-                className="w-full border-purple-500/40 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 hover:text-white"
-              >
-                <Link to={`/event/${id}/edit`}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Editar
+            <>
+              <Button asChild variant="brand" size="xl" className="w-full">
+                <Link to={`/ticket/check-in/${id}`}>
+                  <ScanLine aria-hidden />
+                  Fazer check-in
                 </Link>
               </Button>
-
-              <Button
-                onClick={() => setOpenFinish(true)}
-                className="w-full bg-red-600 hover:bg-red-700 cursor-pointer"
-              >
-                <Square className="mr-2 h-4 w-4" />
-                Finalizar
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild variant="subtle" size="lg">
+                  <Link to={`/event/checkins/${id}`}>
+                    <Users aria-hidden />
+                    Quem entrou
+                  </Link>
+                </Button>
+                {/* Durante o evento, só descrição, banner e telefone mudam. */}
+                <Button asChild variant="subtle" size="lg">
+                  <Link to={`/event/${id}/edit`}>
+                    <Pencil aria-hidden />
+                    Editar
+                  </Link>
+                </Button>
+              </div>
+              <Button variant="danger" size="lg" className="w-full cursor-pointer" onClick={() => setOpenFinish(true)}>
+                <Square aria-hidden />
+                Finalizar evento
               </Button>
-            </div>
+            </>
           )}
 
           {status === "FINISHED" && (
-            <Button
-              disabled
-              className="w-full cursor-not-allowed bg-zinc-800 text-zinc-400 opacity-100 hover:bg-zinc-800 hover:cursor-not-allowed"
-            >
-              Evento encerrado
+            <Button asChild variant="subtle" size="lg" className="w-full">
+              <Link to={`/event/checkins/${id}`}>
+                <Users aria-hidden />
+                Ver quem entrou
+              </Link>
             </Button>
           )}
         </div>
@@ -240,15 +189,18 @@ export function MyEventCard({
         >
           <div className="mt-6 flex justify-end gap-3">
             <Button
-              variant="outline"
-              className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-violet-500 hover:bg-violet-500/10 hover:text-white cursor-pointer"
+              variant="subtle"
+              size="lg"
+              className="cursor-pointer"
               onClick={() => setOpenStart(false)}
             >
               Cancelar
             </Button>
 
             <Button
-              className="bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
+              variant="brand"
+              size="lg"
+              className="cursor-pointer"
               onClick={() => {
                 onStart(id);
                 setOpenStart(false);
@@ -269,15 +221,18 @@ export function MyEventCard({
         >
           <div className="mt-6 flex justify-end gap-3">
             <Button
-              variant="outline"
-              className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-violet-500 hover:bg-violet-500/10 hover:text-white cursor-pointer"
+              variant="subtle"
+              size="lg"
+              className="cursor-pointer"
               onClick={() => setOpenFinish(false)}
             >
               Cancelar
             </Button>
 
             <Button
-              className="bg-red-600 hover:bg-red-700 text-white cursor-pointer"
+              variant="dangerSolid"
+              size="lg"
+              className="cursor-pointer"
               onClick={() => {
                 onFinish(id);
                 setOpenFinish(false);
@@ -297,8 +252,9 @@ export function MyEventCard({
         >
           <div className="mt-6 flex justify-end gap-3">
             <Button
-              variant="outline"
-              className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-violet-500 hover:bg-violet-500/10 hover:text-white cursor-pointer"
+              variant="subtle"
+              size="lg"
+              className="cursor-pointer"
               onClick={() => setOpenDelete(false)}
             >
               Cancelar

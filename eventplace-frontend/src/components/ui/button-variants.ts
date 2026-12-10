@@ -12,6 +12,15 @@ export const buttonVariants = cva(
         brand:
           "bg-brand font-semibold text-white hover:bg-brand-hover",
 
+        subtle:
+          "border-line bg-white/5 text-white hover:bg-white/10",
+
+        danger:
+          "border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20",
+
+        dangerSolid:
+          "bg-red-600 font-semibold text-white hover:bg-red-500",
+
         event:
           "bg-violet-600 text-white hover:bg-violet-500 shadow-lg shadow-violet-600/25 hover:shadow-violet-500/40",
 
