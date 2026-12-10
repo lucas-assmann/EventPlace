@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+# EventPlace: front-end
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A aplicação web do [EventPlace](../README.md), feita em React com TypeScript.
 
-Currently, two official plugins are available:
+**No ar:** https://eventplace-theta.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![Página inicial no desktop](../docs/capturas/home-desktop.png)
 
-## React Compiler
+## Tecnologias
+- **React 19**, **TypeScript** e **Vite**;
+- **React Router**, com as páginas carregadas sob demanda;
+- **Tailwind CSS 4** e componentes do **shadcn/ui** (Radix), com a fonte Geist;
+- **React Hook Form** e **Zod** nos formulários;
+- **Axios** para falar com a [API](../eventplace-backend/README.md);
+- **date-fns** nas datas e **lucide-react** nos ícones;
+- **Vitest** nos testes, e **ESLint**.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Como rodar
+A API precisa estar rodando. O [README do back-end](../eventplace-backend/README.md) explica como.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env   # VITE_API_URL="http://localhost:3000"
+npm run dev            # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Sobe o site em modo de desenvolvimento. |
+| `npm run build` | Confere os tipos e gera a versão de produção em `dist/`. |
+| `npm run preview` | Serve o build localmente. |
+| `npm test` | Roda os testes. |
+| `npm run lint` | Roda o ESLint. |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Telas
+- **Visitante:** login e cadastro em três etapas: dados pessoais, endereço pelo CEP e senha.
+- **Público:**
+  - página inicial com os eventos em destaque;
+  - todos os eventos, com busca, filtros e ordem;
+  - eventos na sua cidade;
+  - página do evento, com line-up, avaliações e a compra dos ingressos;
+  - pagamento com o QR Code do Pix simulado e o prazo da reserva;
+  - meus ingressos, com o código de entrada e filtros;
+  - perfil, edição do perfil e troca de senha.
+- **Organizador:**
+  - criação e edição de eventos;
+  - meus eventos, com os números de cada um e as ações de cada etapa: iniciar, check-in, quem entrou, editar e finalizar;
+  - check-in pelo código de entrada e a lista de quem entrou;
+  - cortesias, na página do próprio evento.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+O site funciona no desktop, no tablet e no celular. Cada lista tem estado de carregamento, com skeleton no formato da tela, e estado de vazio. As mensagens de erro da API aparecem na própria tela.
+
+## Organização
 ```
+src/
+├── pages/       # uma pasta por tela
+├── components/  # cabeçalho, card do evento, ingresso, tags, skeletons...
+│   └── ui/      # componentes do shadcn/ui
+├── context/     # login e dados de quem está logado
+├── schema/      # validação dos formulários com Zod
+├── lib/         # Axios, erros da API, status do evento, formatação de preço e telefone
+└── interface/   # tipos das respostas da API
+```
+
+## Deploy
+O site está na Vercel, com a pasta raiz `eventplace-frontend` e o preset Vite. O arquivo [`vercel.json`](vercel.json) manda todas as rotas para o `index.html`. A variável `VITE_API_URL` aponta para a API no Render. Como ela entra no build, mudar o valor exige um deploy novo.
