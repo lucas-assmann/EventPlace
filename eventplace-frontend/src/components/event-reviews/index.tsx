@@ -1,4 +1,5 @@
 import api from '@/lib/api'
+import { SectionTitle } from '@/components/section-title'
 import { MessageSquare, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -58,24 +59,29 @@ export function EventReviews({ eventId, refreshKey = 0 }: Props) {
   if (!data || data.count === 0) return null
 
   return (
-    <section className="mt-10">
-      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold text-white">
-        <MessageSquare className="h-4 w-4 text-purple-400" />
-        <h2>Avaliações</h2>
-        <span className="text-sm font-normal text-white/50">
-          {data.average?.toFixed(1)} de 5 · {data.count} {data.count === 1 ? 'avaliação' : 'avaliações'}
-        </span>
-      </div>
+    <section>
+      <SectionTitle
+        icon={MessageSquare}
+        aside={
+          <span className="flex items-center gap-1.5 tabular-nums">
+            <Star aria-hidden className="size-4 fill-yellow-400 text-yellow-400" />
+            <span className="font-medium text-white">{data.average?.toFixed(1).replace('.', ',')}</span>
+            <span>({data.count} {data.count === 1 ? 'avaliação' : 'avaliações'})</span>
+          </span>
+        }
+      >
+        Avaliações
+      </SectionTitle>
 
       <ul className="flex flex-col gap-3">
         {data.ratings.map((review) => (
-          <li key={review.id} className="rounded-2xl border border-white/7 bg-zinc-900 p-4">
+          <li key={review.id} className="rounded-xl border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold text-white">{review.user.name}</span>
               <Stars value={review.stars} />
             </div>
-            {review.comment && <p className="mt-2 text-sm leading-6 text-white/60">{review.comment}</p>}
-            <p className="mt-2 text-xs text-white/30">
+            {review.comment && <p className="mt-2 text-sm leading-6 text-white/70">{review.comment}</p>}
+            <p className="mt-2 text-xs text-white/40">
               {new Date(review.createdAt).toLocaleDateString('pt-BR')}
             </p>
           </li>

@@ -22,9 +22,9 @@ export function RadioGroupField({ options, value, onValueChange }: RadioGroupFie
         <Label
           key={option.id}
           htmlFor={option.id}
-          className={`flex cursor-pointer items-center justify-between rounded-xl border px-4 py-3 transition-all ${value === option.id
-              ? 'border-purple-500/60 bg-purple-500/10'
-              : 'border-white/7 bg-zinc-950 hover:border-white/15'
+          className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors ${value === option.id
+              ? 'border-brand/60 bg-brand/10'
+              : 'border-line bg-zinc-950/60 hover:border-white/15'
             }`}
         >
           <div className="flex items-center gap-3">
@@ -32,12 +32,12 @@ export function RadioGroupField({ options, value, onValueChange }: RadioGroupFie
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-medium text-white">{option.label}</span>
               {option.description && (
-                <span className="text-xs text-white/35">{option.description}</span>
+                <span className="text-xs text-white/50">{option.description}</span>
               )}
             </div>
           </div>
           {option.badge && (
-            <span className={`shrink-0 whitespace-nowrap text-sm font-semibold ${value === option.id ? 'text-purple-400' : 'text-white/60'}`}>
+            <span className={`shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums ${value === option.id ? 'text-brand-soft' : 'text-white/70'}`}>
               {option.badge}
             </span>
           )}

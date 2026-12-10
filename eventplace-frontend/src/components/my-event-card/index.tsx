@@ -16,7 +16,7 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DialogDemo } from "../dialog";
-import { Badge } from "../ui/badge";
+import { AgeTag, StatusTag } from "@/components/event-tags";
 import { TypographyP } from "../ui/typography";
 
 interface MyEventCardProps extends EventDTO {
@@ -82,25 +82,8 @@ export function MyEventCard({
 
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex gap-2">
-          <Badge className="border border-purple-500/20 bg-purple-500/10 text-purple-400">
-            {appropriate_age === "ADULT" ? "18+" : "Livre"}
-          </Badge>
-
-          <Badge
-            variant={
-              status === "WILL_HAPPEN"
-                ? "willHappen"
-                : status === "ONGOING"
-                  ? "ongoing"
-                  : "finished"
-            }
-          >
-            {status === "WILL_HAPPEN"
-              ? "Em breve"
-              : status === "ONGOING"
-                ? "Em andamento"
-                : "Encerrado"}
-          </Badge>
+          <StatusTag status={status} />
+            <AgeTag age={appropriate_age} />
         </div>
 
         <TypographyP className="text-xl font-bold text-white">

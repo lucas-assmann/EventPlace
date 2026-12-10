@@ -9,6 +9,9 @@ export const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground",
 
+        brand:
+          "bg-brand font-semibold text-white hover:bg-brand-hover",
+
         event:
           "bg-violet-600 text-white hover:bg-violet-500 shadow-lg shadow-violet-600/25 hover:shadow-violet-500/40",
 
@@ -40,6 +43,9 @@ export const buttonVariants = cva(
 
         lg:
           "h-9 gap-1.5 px-2.5",
+
+        xl:
+          "h-11 gap-2 rounded-xl px-4 text-sm",
 
         icon: "size-8",
 

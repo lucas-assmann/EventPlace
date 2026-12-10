@@ -62,7 +62,7 @@ export function EventRating({ eventId, onRated }: Props) {
 
   if (sent) {
     return (
-      <div className="mt-8 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-5 text-sm text-emerald-300">
+      <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-5 text-sm text-emerald-300">
         Obrigado pela avaliação!
       </div>
     )
@@ -73,7 +73,7 @@ export function EventRating({ eventId, onRated }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-8 rounded-2xl border border-purple-500/20 bg-zinc-900/70 p-5"
+      className="rounded-2xl border border-brand/25 bg-surface p-5"
     >
       <h2 className="text-lg font-semibold text-white">Como foi o evento?</h2>
       <p className="mt-1 text-sm text-white/50">Você participou e pode deixar sua avaliação.</p>

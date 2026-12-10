@@ -2,7 +2,7 @@ import type { EventDTO } from '@/interface/event-interface'
 import { ArrowRight, Calendar, MapPin, Star, Ticket, User } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge } from '../ui/badge'
+import { AgeTag, StatusTag } from '@/components/event-tags'
 import { TypographyP } from '../ui/typography'
 import { publicStatus } from '@/lib/event-status'
 
@@ -36,27 +36,8 @@ export function EventCard({ id, title, appropriate_age, localization, date, endA
 
         <div className="flex flex-1 flex-col gap-2 p-4">
           <div className="flex gap-2">
-            <Badge
-              className="bg-purple-500/10 text-purple-400 border border-purple-500/20"
-            >
-              {appropriate_age === "ADULT" ? "18+" : "Livre"}
-            </Badge>
-
-            <Badge
-              variant={
-                status === "WILL_HAPPEN"
-                  ? "willHappen"
-                  : status === "ONGOING"
-                    ? "ongoing"
-                    : "finished"
-              }
-            >
-              {status === "WILL_HAPPEN"
-                ? "Em breve"
-                : status === "ONGOING"
-                  ? "Em andamento"
-                  : "Encerrado"}
-            </Badge>
+            <StatusTag status={status} />
+            <AgeTag age={appropriate_age} />
           </div>
 
           <TypographyP className="font-bold text-white text-xl">{title}</TypographyP>
