@@ -16,6 +16,18 @@ import { DEMO_EMAIL_DOMAIN, DEMO_PASSWORD } from './demo-accounts';
 // Local, as variáveis vêm do .env; no Render, do próprio serviço.
 if (existsSync('.env')) process.loadEnvFile('.env');
 
+// Banners servidos pelo front (eventplace-frontend/public/demo), com os
+// créditos em CREDITOS.md na mesma pasta.
+const BANNERS: Record<string, string> = {
+  'Feira Gastronômica de Verão': '/demo/feira.jpg',
+  'Festival Indie no Parque': '/demo/indie.jpg',
+  'Sunset Eletrônico': '/demo/sunset.jpg',
+  'Stand-up na Praça': '/demo/standup.jpg',
+  'Rock no Centro': '/demo/rock.jpg',
+  'Festival de Teatro de Rua': '/demo/teatro.jpg',
+  'Sarau ao Entardecer': '/demo/sarau.jpg',
+};
+
 const HOUR = 3600 * 1000;
 const DAY = 24 * HOUR;
 const now = Date.now();
@@ -209,6 +221,7 @@ async function main() {
         data: {
           title: data.title,
           description: data.description,
+          banner: BANNERS[data.title],
           userId: data.owner,
           cep: data.address.cep,
           cellphone: '11900009999',
