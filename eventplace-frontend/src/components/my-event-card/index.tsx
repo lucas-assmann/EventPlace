@@ -51,8 +51,10 @@ export function MyEventCard({
   const isFinished = status === "FINISHED";
 
   // A API só aceita iniciar a partir de 2 horas antes do horário marcado.
+  // O horário de agora é lido uma vez, ao montar o card (regra de pureza do React).
+  const [now] = useState(() => Date.now());
   const startsAt = new Date(new Date(date).getTime() - 2 * 60 * 60 * 1000);
-  const tooEarly = startsAt.getTime() > Date.now();
+  const tooEarly = startsAt.getTime() > now;
 
   return (
     <div
