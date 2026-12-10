@@ -1,6 +1,7 @@
 import { EventCard } from "@/components/event-card";
 import { EventCardSkeleton } from "@/components/skeleton/card-skeleton.index";
-import { TypographyH1, TypographyP } from "@/components/ui/typography";
+import { cardGrid, EmptyState, Page, PageHeader } from "@/components/page";
+import { publicStatus } from "@/lib/event-status";
 import type { EventDTO } from "@/interface/event-interface";
 import type { UserDTO } from "@/interface/user-interface";
 import api from "@/lib/api";
@@ -24,7 +25,9 @@ export function LocalEvent() {
         const home = userResponse.data.localization[0];
         if (!home) return;
 
-        const open = eventsResponse.data.filter((event) => event.status !== "FINISHED");
+        const open = eventsResponse.data.filter(
+          (event) => publicStatus(event.status, event.endAt) !== "FINISHED",
+        );
         const sameCity = open.filter((event) =>
           event.localization.some(
             (local) => local.city === home.city && local.state === home.state,
@@ -50,45 +53,41 @@ export function LocalEvent() {
 
   return (
     <div className="min-h-screen bg-zinc-950">
-      <main className="mx-auto max-w-7xl px-4 py-10 ">
-        <div className="ml-3 border-b-2 border-purple-500/50 pb-3">
-          <TypographyH1 className="w-full font-bold text-white">
-            Próximos de{" "}
-            <span className="text-4xl sm:text-5xl md:text-[56px] font-bold text-[#7C3AED]">
-              você
-            </span>
-          </TypographyH1>
-          {place && events.length > 0 && (
-            <TypographyP className="text-zinc-400">
-              {scope === "city"
-                ? `Eventos em ${place.city} (${place.state}).`
-                : `Nenhum evento em ${place.city}. Mostrando os de ${place.state}.`}
-            </TypographyP>
-          )}
-        </div>
+      <Page>
+        <PageHeader
+          title="Perto de você"
+          description={
+            place && events.length > 0
+              ? scope === "city"
+                ? `Eventos abertos em ${place.city}, ${place.state}.`
+                : `Nenhum evento aberto em ${place.city}. Mostrando os de ${place.state}.`
+              : "Eventos na cidade do endereço do seu perfil."
+          }
+        />
 
         {loading ? (
-          <div className="mt-6 ml-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className={cardGrid}>
             {Array.from({ length: 4 }).map((_, i) => (
               <EventCardSkeleton key={i} />
             ))}
           </div>
         ) : events.length > 0 ? (
-          <div className="mt-6 ml-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className={cardGrid}>
             {events.map((event) => (
               <EventCard key={event.id} {...event} />
             ))}
           </div>
         ) : (
-          <div className="mt-10 flex justify-center">
-            <TypographyP className="text-lg text-zinc-400">
-              {place
-                ? `Ainda não há eventos abertos em ${place.state}.`
-                : "Cadastre seu endereço no perfil para ver os eventos perto de você."}
-            </TypographyP>
-          </div>
+          <EmptyState
+            title={place ? `Nenhum evento aberto em ${place.state}` : "Seu perfil não tem endereço"}
+            description={
+              place
+                ? "Veja todos os eventos para encontrar algo em outra cidade."
+                : "Cadastre seu endereço no perfil para ver os eventos perto de você."
+            }
+          />
         )}
-      </main>
+      </Page>
     </div>
   );
 }
