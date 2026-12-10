@@ -8,7 +8,7 @@ export function Logo() {
         <text x="16" y="23" textAnchor="middle" fill="#e2e8f0" fontSize="9" fontWeight="700" fontFamily="sans-serif">EP</text>
       </svg>
       <span className="font-semibold tracking-wide text-white">
-        Event<span className="text-purple-500">Place</span>
+        Event<span className="text-brand-soft">Place</span>
       </span>
     </Link>
   )

@@ -30,7 +30,7 @@ export function ProgressStep({
               <div
                 className={`mb-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
                   isActive
-                    ? "bg-[#7C3AE0]"
+                    ? "bg-brand"
                     : "bg-white/20"
                 }`}
               >
@@ -46,7 +46,7 @@ export function ProgressStep({
               <div className="flex h-10 min-w-38 flex-1 items-center px-2">
                 <Progress
                   value={currentStep > index ? 100 : 0}
-                  className="h-2 w-full bg-white/20 [&>div]:bg-[#7C3AE0]"
+                  className="h-2 w-full bg-white/20 [&>div]:bg-brand"
                 />
               </div>
             )}

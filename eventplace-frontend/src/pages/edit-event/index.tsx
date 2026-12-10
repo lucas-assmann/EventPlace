@@ -9,6 +9,9 @@ import { Calendar, Lock, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router-dom'
+import { Page, PageHeader } from '@/components/page'
+import { fieldClass } from '@/lib/utils'
+import { EditProfileSkeleton } from '@/components/skeleton/edit-profile-skeleton.index'
 
 // O input datetime-local trabalha com a hora local, sem fuso.
 function toLocalInput(iso: string) {
@@ -17,7 +20,7 @@ function toLocalInput(iso: string) {
   return local.toISOString().slice(0, 16)
 }
 
-const inputClass = 'mt-1 bg-black border-white/15 text-white disabled:opacity-50'
+const inputClass = 'mt-1.5'
 
 export function EditEvent() {
   const { id } = useParams()
@@ -101,18 +104,13 @@ export function EditEvent() {
   const locked = { disabled: hasSales || started }
 
   if (loading) {
-    return <div className="flex min-h-[50vh] items-center justify-center text-sm text-white/40">Carregando...</div>
+    return <EditProfileSkeleton />
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-10 text-white">
-      <main className="mx-auto max-w-7xl">
-        <div className="mb-8 border-b-2 border-purple-500/50 pb-3">
-          <h1 className="text-3xl font-bold text-white">
-            Editar <span className="text-[#7C3AED] font-bold text-4xl sm:text-5xl md:text-[56px]">evento</span>
-          </h1>
-          <p className="mt-1 text-sm text-white/40">{title}</p>
-        </div>
+    <div className="min-h-screen bg-zinc-950 text-white">
+      <Page narrow>
+        <PageHeader title="Editar evento" description={title} />
 
         {(hasSales || started) && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
@@ -125,42 +123,42 @@ export function EditEvent() {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-          <section className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="text-base font-semibold text-white">Sobre o evento</h2>
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="text-lg font-semibold tracking-tight text-white">Sobre o evento</h2>
 
             <div>
-              <Label className="text-white/60">Título</Label>
+              <Label className="text-white/80">Título</Label>
               <Input {...register('title', locked)} className={inputClass} />
-              {errors.title && <span className="text-xs text-red-400">{errors.title.message}</span>}
+              {errors.title && <span className="mt-1.5 block text-xs text-red-300">{errors.title.message}</span>}
             </div>
 
             <div>
-              <Label className="text-white/60">Descrição</Label>
+              <Label className="text-white/80">Descrição</Label>
               <textarea
                 {...register('description')}
                 rows={4}
-                className="mt-1 w-full rounded-md border border-white/15 bg-black p-3 text-sm text-white outline-none focus:border-purple-500/50"
+                className={`mt-1.5 py-2.5 leading-6 ${fieldClass}`}
               />
-              {errors.description && <span className="text-xs text-red-400">{errors.description.message}</span>}
+              {errors.description && <span className="mt-1.5 block text-xs text-red-300">{errors.description.message}</span>}
             </div>
 
             <div>
-              <Label className="text-white/60">Telefone</Label>
+              <Label className="text-white/80">Telefone</Label>
               <Input {...register('cellphone')} className={inputClass} />
-              {errors.cellphone && <span className="text-xs text-red-400">{errors.cellphone.message}</span>}
+              {errors.cellphone && <span className="mt-1.5 block text-xs text-red-300">{errors.cellphone.message}</span>}
             </div>
 
             <div>
-              <Label className="text-white/60">Banner (URL)</Label>
+              <Label className="text-white/80">Banner (URL)</Label>
               <Input {...register('banner')} placeholder="https://..." className={inputClass} />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">Classificação</Label>
+                <Label className="text-white/80">Classificação</Label>
                 <select
                   {...register('appropriate_age', locked)}
-                  className="mt-1 h-10 w-full rounded-md border border-white/15 bg-black px-3 text-sm text-white outline-none focus:border-purple-500/50 disabled:opacity-50"
+                  className={`mt-1.5 h-10 ${fieldClass}`}
                 >
                   <option value="ADULT">Adulto (18+)</option>
                   <option value="EVERYONE">Livre</option>
@@ -168,72 +166,72 @@ export function EditEvent() {
               </div>
 
               <div>
-                <Label className="text-white/60">Capacidade máxima</Label>
+                <Label className="text-white/80">Capacidade máxima</Label>
                 <Input type="number" {...register('max_person_quantity', locked)} className={inputClass} />
                 {errors.max_person_quantity && (
-                  <span className="text-xs text-red-400">{errors.max_person_quantity.message}</span>
+                  <span className="mt-1.5 block text-xs text-red-300">{errors.max_person_quantity.message}</span>
                 )}
               </div>
             </div>
           </section>
 
-          <section className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <Calendar className="h-4 w-4 text-purple-400" />
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+              <Calendar aria-hidden className="size-5 text-brand-soft" />
               Data e hora
             </h2>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">Início</Label>
+                <Label className="text-white/80">Início</Label>
                 <Input type="datetime-local" {...register('date', locked)} className={inputClass} />
-                {errors.date && <span className="text-xs text-red-400">{errors.date.message}</span>}
+                {errors.date && <span className="mt-1.5 block text-xs text-red-300">{errors.date.message}</span>}
               </div>
               <div>
-                <Label className="text-white/60">Término</Label>
+                <Label className="text-white/80">Término</Label>
                 <Input type="datetime-local" {...register('endAt', locked)} className={inputClass} />
-                {errors.endAt && <span className="text-xs text-red-400">{errors.endAt.message}</span>}
+                {errors.endAt && <span className="mt-1.5 block text-xs text-red-300">{errors.endAt.message}</span>}
               </div>
             </div>
           </section>
 
-          <section className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <MapPin className="h-4 w-4 text-purple-400" />
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+              <MapPin aria-hidden className="size-5 text-brand-soft" />
               Localização
             </h2>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">CEP</Label>
+                <Label className="text-white/80">CEP</Label>
                 <Input {...register('cep', locked)} maxLength={8} className={inputClass} />
-                {errors.cep && <span className="text-xs text-red-400">{errors.cep.message}</span>}
+                {errors.cep && <span className="mt-1.5 block text-xs text-red-300">{errors.cep.message}</span>}
               </div>
               <div>
-                <Label className="text-white/60">Número</Label>
+                <Label className="text-white/80">Número</Label>
                 <Input {...register('number', locked)} className={inputClass} />
-                {errors.number && <span className="text-xs text-red-400">{errors.number.message}</span>}
+                {errors.number && <span className="mt-1.5 block text-xs text-red-300">{errors.number.message}</span>}
               </div>
             </div>
             <div>
-              <Label className="text-white/60">Complemento (opcional)</Label>
+              <Label className="text-white/80">Complemento (opcional)</Label>
               <Input {...register('complement', locked)} placeholder="Apto, bloco, sala" className={inputClass} />
-              {errors.complement && <span className="text-xs text-red-400">{errors.complement.message}</span>}
+              {errors.complement && <span className="mt-1.5 block text-xs text-red-300">{errors.complement.message}</span>}
             </div>
           </section>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="submit" disabled={saving} className="h-11 flex-1 cursor-pointer bg-purple-600 hover:bg-purple-700">
+            <Button type="submit" disabled={saving} variant="brand" size="xl" className="flex-1 cursor-pointer">
               {saving ? 'Salvando...' : 'Salvar alterações'}
             </Button>
-            <Button type="button" variant="outline" className="h-11 flex-1 cursor-pointer border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white" onClick={() => navigate('/my/event')}>
+            <Button type="button" variant="subtle" size="xl" className="flex-1 cursor-pointer" onClick={() => navigate('/my/event')}>
               Cancelar
             </Button>
           </div>
         </form>
-      </main>
+      </Page>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { EventTags } from '@/components/event-tags'
 import { MetaItem } from '@/components/meta-item'
 import { CalendarDays, MapPin, Phone, UserRound } from 'lucide-react'
+import { formatPhone } from '@/lib/utils'
 
 interface EventHeaderProps {
   title: string
@@ -27,13 +28,6 @@ function formatWhen(date: string, endAt?: string) {
   return `${day}, ${time} até ${endText}`
 }
 
-function formatPhone(value: string) {
-  const digits = value.replace(/\D/g, '')
-  if (digits.length === 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
-  if (digits.length === 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
-  return value
-}
-
 export function EventHeader({ title, category, date, endAt, location, cellphone, author, status }: EventHeaderProps) {
   return (
     <header>
@@ -45,7 +39,7 @@ export function EventHeader({ title, category, date, endAt, location, cellphone,
 
       <div className="mt-6 grid gap-3">
         <MetaItem icon={CalendarDays}>
-          <span className="first-letter:uppercase">{formatWhen(date, endAt)}</span>
+          <span className="block first-letter:uppercase">{formatWhen(date, endAt)}</span>
         </MetaItem>
         <MetaItem icon={MapPin}>{location}</MetaItem>
         <MetaItem icon={UserRound}>

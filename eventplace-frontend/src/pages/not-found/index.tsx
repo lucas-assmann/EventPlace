@@ -21,20 +21,22 @@ export function NotFound() {
           </span>
         </div>
 
-        <TypographyH1 className="mb-3 font-bold tracking-tight text-white">
+        <TypographyH1 className="mb-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
           Página não encontrada
         </TypographyH1>
-        <TypographyP className="mb-8 max-w-sm leading-relaxed text-zinc-400">
-          Parece que você se perdeu no caminho para o evento. Essa página não existe ou foi removida.😅
+        <TypographyP className="mb-6 max-w-sm leading-relaxed text-white/60">
+          O endereço pode estar errado, ou o evento foi removido.
         </TypographyP>
 
-        <div className="flex flex-col gap-3 sm:flex-row mt-4">
-          <Button variant="outline" onClick={() => navigate(-1)} className="cursor-pointer mt-4 bg-[#7c3aeD]/30 hover:bg-[#7c3aeD]/90 text-[#7c3aeD] hover:text-white border-[#5b17cf]">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button variant="subtle" size="xl" onClick={() => navigate(-1)} className="cursor-pointer">
             Voltar
           </Button>
           <Button
             onClick={() => navigate('/')}
-            className="cursor-pointer mt-4 bg-white font-semibold text-black hover:bg-white/80"
+            variant="brand"
+            size="xl"
+            className="cursor-pointer"
           >
             Ir para o início
           </Button>

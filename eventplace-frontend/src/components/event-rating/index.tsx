@@ -106,7 +106,7 @@ export function EventRating({ eventId, onRated }: Props) {
 
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
 
-      <Button type="submit" variant="event" disabled={sending} className="mt-4 cursor-pointer">
+      <Button type="submit" variant="brand" disabled={sending} className="mt-4 cursor-pointer">
         {sending ? 'Enviando...' : 'Enviar avaliação'}
       </Button>
     </form>

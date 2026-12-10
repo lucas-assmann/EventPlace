@@ -10,7 +10,7 @@ export const buttonVariants = cva(
         default: "bg-primary text-primary-foreground",
 
         brand:
-          "bg-brand font-semibold text-white hover:bg-brand-hover",
+          "bg-brand font-semibold text-white hover:bg-brand-hover disabled:bg-white/8 disabled:text-white/40 disabled:opacity-100",
 
         subtle:
           "border-line bg-white/5 text-white hover:bg-white/10",

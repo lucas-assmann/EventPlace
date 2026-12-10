@@ -43,7 +43,7 @@ export function PasswordStep({ onNext, open, onOpenChange, dialogError, verified
           required
           {...register('email')}
         />
-        {errors.email && <span className="text-sm text-red-400">{errors.email.message}</span>}
+        {errors.email && <span className="text-sm text-red-300">{errors.email.message}</span>}
       </div>
 
       <div>
@@ -64,7 +64,7 @@ export function PasswordStep({ onNext, open, onOpenChange, dialogError, verified
           }
           {...register('password')}
         />
-        {errors.password && <span className="text-sm text-red-400">{errors.password.message}</span>}
+        {errors.password && <span className="text-sm text-red-300">{errors.password.message}</span>}
 
         <Label className="mt-2 flex flex-col items-start gap-1 text-[0.82rem] text-white/70">
           <p className="flex items-center gap-1">
@@ -81,8 +81,9 @@ export function PasswordStep({ onNext, open, onOpenChange, dialogError, verified
 
       <Button
         type="submit"
-        variant="outline"
-        className="cursor-pointer mt-2 h-10 w-full border-white/30 bg-white text-sm font-semibold text-black hover:bg-white/90 hover:text-black"
+        variant="brand"
+        size="xl"
+        className="mt-2 w-full cursor-pointer"
       >
         Criar Conta
       </Button>

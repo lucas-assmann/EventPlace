@@ -55,18 +55,18 @@ export function UpdatePasswordPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4 text-white">
         <div className="flex flex-col items-center gap-4 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10 ring-1 ring-green-500/30">
-            <KeyRound className="h-7 w-7 text-green-400" />
+          <div className="flex size-14 items-center justify-center rounded-full bg-emerald-500/10 ring-1 ring-emerald-500/30">
+            <KeyRound aria-hidden className="size-6 text-emerald-300" />
           </div>
-          <h1 className="text-2xl font-bold">Senha atualizada!</h1>
-          <p className="text-sm text-white/50">
-            Você será redirecionado para o login em instantes...
+          <h1 className="text-2xl font-bold tracking-tight">Senha atualizada</h1>
+          <p className="text-sm text-white/60">
+            Entre de novo com a senha nova. Você vai para o login em instantes.
           </p>
           <Link
             to="/login"
-            className="mt-2 rounded-xl bg-purple-600 px-6 py-2 text-sm font-semibold text-white hover:bg-purple-500"
+            className="mt-2 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"
           >
-            Ir para Login
+            Ir para o login
           </Link>
         </div>
       </div>
@@ -78,30 +78,28 @@ export function UpdatePasswordPage() {
       <div className="w-full max-w-md">
         <div className="mb-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-500/10 ring-1 ring-purple-500/30">
-              <KeyRound className="h-5 w-5 text-purple-400" />
+            <div className="flex size-11 items-center justify-center rounded-xl bg-brand/10 ring-1 ring-brand/30">
+              <KeyRound aria-hidden className="size-5 text-brand-soft" />
             </div>
-            <h1 className="text-2xl font-bold text-white">
-              Alterar <span className="text-purple-400">senha</span>
-          </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Alterar senha</h1>
           </div>
-          <p className="mt-1 text-sm text-white/40">
-            Insira sua senha atual e defina uma nova senha segura.
+          <p className="mt-3 text-sm text-white/60">
+            Confirme a senha atual e escolha a nova.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-5 rounded-2xl border border-white/7 bg-zinc-900 p-6"
+          className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-5 sm:p-6"
         >
           {error && (
-            <p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
               {error}
             </p>
           )}
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-sm text-white/60">Senha atual</Label>
+            <Label className="text-white/80">Senha atual</Label>
             <div className="relative">
               <Input
                 type={showOld ? 'text' : 'password'}
@@ -109,12 +107,13 @@ export function UpdatePasswordPage() {
                 onChange={(e) => setOldPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="bg-black border-white/15 pr-10 text-white"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowOld((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                aria-label="Mostrar ou esconder a senha"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-white/45 hover:text-white"
               >
                 {showOld ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -122,7 +121,7 @@ export function UpdatePasswordPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-sm text-white/60">Nova senha</Label>
+            <Label className="text-white/80">Nova senha</Label>
             <div className="relative">
               <Input
                 type={showNew ? 'text' : 'password'}
@@ -130,21 +129,22 @@ export function UpdatePasswordPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="bg-black border-white/15 pr-10 text-white"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowNew((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                aria-label="Mostrar ou esconder a senha"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-white/45 hover:text-white"
               >
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="text-xs text-white/30">Mínimo 6 caracteres.</p>
+            <p className="text-xs text-white/50">Mínimo de 6 caracteres, sem espaço no começo ou no fim.</p>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label className="text-sm text-white/60">Confirmar nova senha</Label>
+            <Label className="text-white/80">Confirmar nova senha</Label>
             <div className="relative">
               <Input
                 type={showConfirm ? 'text' : 'password'}
@@ -152,12 +152,13 @@ export function UpdatePasswordPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="bg-black border-white/15 pr-10 text-white"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirm((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                aria-label="Mostrar ou esconder a senha"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-white/45 hover:text-white"
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -167,14 +168,16 @@ export function UpdatePasswordPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="h-11 w-full bg-purple-600 font-semibold text-white hover:bg-purple-500 cursor-pointer"
+            variant="brand"
+            size="xl"
+            className="w-full cursor-pointer"
           >
             {loading ? 'Atualizando...' : 'Atualizar senha'}
           </Button>
 
           <Link
             to="/profile"
-            className="text-center text-xs text-white/30 hover:text-white/60"
+            className="text-center text-sm text-white/55 hover:text-white"
           >
             Cancelar e voltar ao perfil
           </Link>

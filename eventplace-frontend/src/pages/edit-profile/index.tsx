@@ -10,6 +10,7 @@ import { KeyRound, Mail, MapPin, User } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
+import { Page, PageHeader } from '@/components/page'
 
 export function EditProfile() {
   const [loading, setLoading] = useState(false)
@@ -101,149 +102,146 @@ export function EditProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-10 text-white">
-      <main className="mx-auto max-w-6xl">
-        <div className="mb-8 border-b-2 border-purple-500/50 pb-3">
-          <h1 className="text-3xl font-bold text-white">
-            Editar <span className="text-[#7C3AED] font-bold text-4xl sm:text-5xl md:text-[56px]">perfil</span>
-          </h1>
-          <p className="mt-1 text-sm text-white/40">
-            Atualize suas informações pessoais
-          </p>
-        </div>
+    <div className="min-h-screen bg-zinc-950 text-white">
+      <Page narrow>
+        <PageHeader title="Editar perfil" description="Atualize suas informações pessoais." />
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
-          <section className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <User className="h-4 w-4 text-purple-400" />
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+              <User aria-hidden className="size-5 text-brand-soft" />
               Dados pessoais
             </h2>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">Nome</Label>
-                <Input {...register('name')} placeholder="João Dias" className="mt-1 bg-black border-white/15 text-white" />
-                {errors.name && <span className="text-xs text-red-400">{errors.name.message}</span>}
+                <Label className="text-white/80">Nome</Label>
+                <Input {...register('name')} placeholder="João Dias" className="mt-1.5" />
+                {errors.name && <span className="mt-1.5 block text-xs text-red-300">{errors.name.message}</span>}
               </div>
               <div>
-                <Label className="text-white/60">Username</Label>
-                <Input {...register('username')} placeholder="joaodias" className="mt-1 bg-black border-white/15 text-white" />
-                {errors.username && <span className="text-xs text-red-400">{errors.username.message}</span>}
+                <Label className="text-white/80">Username</Label>
+                <Input {...register('username')} placeholder="joaodias" className="mt-1.5" />
+                {errors.username && <span className="mt-1.5 block text-xs text-red-300">{errors.username.message}</span>}
               </div>
             </div>
 
             <div>
-              <Label className="text-white/60">Email</Label>
-              <Input type="email" readOnly {...register('email')} className="mt-1 bg-black border-white/15 text-white/60" />
+              <Label className="text-white/80">Email</Label>
+              <Input type="email" readOnly {...register('email')} className="mt-1.5" />
               <p className="mt-1 text-xs text-white/40">Para trocar, use a seção "Trocar email" abaixo.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">Data de nascimento</Label>
-                <Input type="date" {...register('birthDate')} className="mt-1 bg-black border-white/15 text-white" />
-                {errors.birthDate && <span className="text-xs text-red-400">{errors.birthDate.message}</span>}
+                <Label className="text-white/80">Data de nascimento</Label>
+                <Input type="date" {...register('birthDate')} className="mt-1.5" />
+                {errors.birthDate && <span className="mt-1.5 block text-xs text-red-300">{errors.birthDate.message}</span>}
               </div>
               <div>
-                <Label className="text-white/60">Avatar (URL)</Label>
-                <Input {...register('avatar')} placeholder="https://..." className="mt-1 bg-black border-white/15 text-white" />
-                {errors.avatar && <span className="text-xs text-red-400">{errors.avatar.message}</span>}
+                <Label className="text-white/80">Avatar (URL)</Label>
+                <Input {...register('avatar')} placeholder="https://..." className="mt-1.5" />
+                {errors.avatar && <span className="mt-1.5 block text-xs text-red-300">{errors.avatar.message}</span>}
               </div>
             </div>
 
             <div>
-              <Label className="text-white/60">Número de telefone</Label>
-              <Input type="tel" {...register('cellphone')} placeholder="(11) 99999-9999" className="mt-1 bg-black border-white/15 text-white" />
-              {errors.cellphone && <span className="text-xs text-red-400">{errors.cellphone.message}</span>}
+              <Label className="text-white/80">Número de telefone</Label>
+              <Input type="tel" {...register('cellphone')} placeholder="(11) 99999-9999" className="mt-1.5" />
+              {errors.cellphone && <span className="mt-1.5 block text-xs text-red-300">{errors.cellphone.message}</span>}
             </div>
           </section>
 
-          <section className="flex flex-col gap-4 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <MapPin className="h-4 w-4 text-purple-400" />
+          <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+              <MapPin aria-hidden className="size-5 text-brand-soft" />
               Localização
             </h2>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">CEP</Label>
-                <Input {...register('cep')} placeholder="01310100" maxLength={8} className="mt-1 bg-black border-white/15 text-white" />
-                {errors.cep && <span className="text-xs text-red-400">{errors.cep.message}</span>}
+                <Label className="text-white/80">CEP</Label>
+                <Input {...register('cep')} placeholder="01310100" maxLength={8} className="mt-1.5" />
+                {errors.cep && <span className="mt-1.5 block text-xs text-red-300">{errors.cep.message}</span>}
               </div>
               <div>
-                <Label className="text-white/60">Número</Label>
-                <Input {...register('number')} placeholder="100" className="mt-1 bg-black border-white/15 text-white" />
-                {errors.number && <span className="text-xs text-red-400">{errors.number.message}</span>}
+                <Label className="text-white/80">Número</Label>
+                <Input {...register('number')} placeholder="100" className="mt-1.5" />
+                {errors.number && <span className="mt-1.5 block text-xs text-red-300">{errors.number.message}</span>}
               </div>
             </div>
             <div>
-              <Label className="text-white/60">Complemento (opcional)</Label>
-              <Input {...register('complement')} placeholder="Apto, bloco, sala" className="mt-1 bg-black border-white/15 text-white" />
-              {errors.complement && <span className="text-xs text-red-400">{errors.complement.message}</span>}
+              <Label className="text-white/80">Complemento (opcional)</Label>
+              <Input {...register('complement')} placeholder="Apto, bloco, sala" className="mt-1.5" />
+              {errors.complement && <span className="mt-1.5 block text-xs text-red-300">{errors.complement.message}</span>}
             </div>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <Mail className="h-4 w-4 text-purple-400" />
+          <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+              <Mail aria-hidden className="size-5 text-brand-soft" />
               Trocar email
             </h2>
-            <p className="text-sm text-white/40">
+            <p className="text-sm text-white/55">
               Enviamos um link para o novo email. A troca só vale depois que você confirmar por ele.
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-white/60">Novo email</Label>
-                <Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="novo@exemplo.com" className="mt-1 bg-black border-white/15 text-white" />
+                <Label className="text-white/80">Novo email</Label>
+                <Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="novo@exemplo.com" className="mt-1.5" />
               </div>
               <div>
-                <Label className="text-white/60">Senha atual</Label>
-                <Input type="password" value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} className="mt-1 bg-black border-white/15 text-white" />
+                <Label className="text-white/80">Senha atual</Label>
+                <Input type="password" value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} className="mt-1.5" />
               </div>
             </div>
             {emailMessage && (
-              <p className={emailMessage.ok ? 'text-sm text-green-400' : 'text-sm text-red-400'}>{emailMessage.text}</p>
+              <p className={emailMessage.ok ? 'text-sm text-emerald-300' : 'text-sm text-red-300'}>{emailMessage.text}</p>
             )}
             <Button
               type="button"
-              variant="outline"
+              variant="subtle"
+              size="lg"
               disabled={emailLoading || !newEmail || !emailPassword}
               onClick={handleChangeEmail}
-              className="w-fit border-purple-500/40 bg-purple-500/10 text-xs text-purple-400 hover:bg-purple-500/25 hover:text-white cursor-pointer"
+              className="w-fit cursor-pointer"
             >
               {emailLoading ? 'Enviando...' : 'Enviar link de confirmação'}
             </Button>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-2xl border border-white/7 bg-zinc-900 p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-white">
-              <KeyRound className="h-4 w-4 text-purple-400" />
+          <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+              <KeyRound aria-hidden className="size-5 text-brand-soft" />
               Senha
             </h2>
-            <p className="text-sm text-white/40">
+            <p className="text-sm text-white/55">
               Para alterar sua senha, acesse a página dedicada de segurança.
             </p>
             <Button
               asChild
               type="button"
-              variant="outline"
-              className="w-fit border-purple-500/40 bg-purple-500/10 text-xs text-purple-400 hover:bg-purple-500/25 hover:text-white"
+              variant="subtle"
+              size="lg"
+              className="w-fit"
             >
               <Link to="/profile/password">Alterar senha</Link>
             </Button>
           </section>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
 
           <Button
             type="submit"
             disabled={loading}
-            className="h-11 w-full bg-purple-600 font-semibold text-white hover:bg-purple-500 cursor-pointer"
+            variant="brand"
+            size="xl"
+            className="w-full cursor-pointer"
           >
             {loading ? 'Salvando...' : 'Salvar alterações'}
           </Button>
         </form>
-      </main>
+      </Page>
     </div>
   )
 }

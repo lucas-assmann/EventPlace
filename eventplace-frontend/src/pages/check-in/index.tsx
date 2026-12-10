@@ -2,14 +2,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
-import {
-  Calendar,
-  CircleCheckBig,
-  DollarSign,
-  Search,
-  Ticket,
-  User,
-} from "lucide-react";
+import { CircleCheckBig, Search } from "lucide-react";
+import { Page, PageHeader } from "@/components/page";
+import { formatPrice } from "@/lib/utils";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -87,181 +82,91 @@ export function CheckInPage() {
     }
   }
 
+  const blocked = ticket ? ticket.entryStatus === "ENTERED" || ticket.status !== "CONFIRMED" : false;
+  const ticketState = !ticket
+    ? null
+    : ticket.entryStatus === "ENTERED"
+      ? { label: "Já usado", variant: "destructive" as const }
+      : ticket.status === "CONFIRMED"
+        ? { label: "Pode entrar", variant: "success" as const }
+        : { label: "Pagamento pendente", variant: "warning" as const };
+
   return (
-    <div className="min-h-screen bg-zinc-950 px-6 py-12">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-screen bg-zinc-950">
+      <Page narrow>
+        <PageHeader title="Check-in" description="Digite o código de entrada que a pessoa mostra no ingresso." />
 
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-purple-500/20 bg-purple-500/10">
-            <Ticket className="h-10 w-10 text-purple-400" />
-          </div>
-
-          <h1 className="text-4xl font-bold text-white">
-            Check-in do Evento
-          </h1>
-
-          <p className="mt-2 text-zinc-400">
-            Digite o código do ingresso para validar a entrada.
-          </p>
-        </div>
-
-        <div className="rounded-3xl border border-white/10 bg-zinc-900/70 p-6 backdrop-blur">
-
+        <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <form onSubmit={searchTicket} className="flex flex-col gap-3 sm:flex-row">
-
+            <label htmlFor="checkin-code" className="sr-only">Código de entrada</label>
             <Input
-              placeholder="Código do ingresso..."
+              id="checkin-code"
+              placeholder="Ex.: 78362BF96CA5"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               autoFocus
-              className="h-12 border-zinc-800 bg-zinc-950 text-white"
+              autoComplete="off"
+              className="h-12 font-mono text-base tracking-[0.12em] uppercase placeholder:font-sans placeholder:tracking-normal placeholder:normal-case"
             />
-
-            <Button
-              type="submit"
-              variant="event"
-              disabled={loading}
-              className="h-12 px-8 cursor-pointer"
-            >
-              <Search className="mr-2 h-4 w-4" />
+            <Button type="submit" variant="brand" size="xl" disabled={loading} className="h-12 cursor-pointer px-6">
+              <Search aria-hidden />
               {loading ? "Buscando..." : "Buscar"}
             </Button>
-
           </form>
 
           {feedback && (
-            <p className={`mt-4 text-sm ${feedback.type === "error" ? "text-red-400" : "text-emerald-400"}`}>
+            <p role="status" className={`mt-4 text-sm ${feedback.type === "error" ? "text-red-300" : "text-emerald-300"}`}>
               {feedback.text}
             </p>
           )}
-
         </div>
 
-        {ticket && (
-
-          <div className="mt-8 rounded-3xl border border-purple-500/20 bg-zinc-900 p-8 shadow-xl">
-
-            <div className="mb-6 flex items-center justify-between">
-
-              <h2 className="text-2xl font-semibold text-white">
-                Ingresso encontrado
-              </h2>
-
-              <Badge
-                className={
-                  ticket.entryStatus === "ENTERED" || ticket.status !== "CONFIRMED"
-                    ? "border-red-500/30 bg-red-500/15 text-red-300"
-                    : "border-green-500/30 bg-green-500/15 text-green-300"
-                }
-              >
-                {ticket.entryStatus === "ENTERED"
-                  ? "UTILIZADO"
-                  : ticket.status === "CONFIRMED"
-                    ? "PAGO"
-                    : "NÃO PAGO"}
-              </Badge>
-
+        {ticket && ticketState && (
+          <div className={`mt-6 rounded-2xl border bg-surface p-5 sm:p-6 ${blocked ? "border-red-500/30" : "border-emerald-500/30"}`}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm text-white/55">{ticket.isCourtesy ? "Cortesia do organizador" : ticket.buyerEmail}</p>
+                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-white">{ticket.buyerName}</h2>
+              </div>
+              <Badge variant={ticketState.variant}>{ticketState.label}</Badge>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
-
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="flex items-center gap-3">
-                  <User className="text-purple-400" />
-                  <div>
-                    <p className="text-xs text-zinc-500">
-                      Participante
-                    </p>
-
-                    <p className="font-medium text-white">
-                      {ticket.buyerName}
-                    </p>
-
-                    <p className="text-xs text-zinc-500">
-                      {ticket.isCourtesy ? "Cortesia do organizador" : ticket.buyerEmail}
-                    </p>
-                  </div>
-                </div>
+            <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-white/[0.04] px-4 py-3">
+                <dt className="text-xs text-white/50">Ingresso</dt>
+                <dd className="mt-0.5 text-sm font-medium text-white">{ticket.ticketName}</dd>
               </div>
-
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="flex items-center gap-3">
-                  <Ticket className="text-purple-400" />
-
-                  <div>
-                    <p className="text-xs text-zinc-500">
-                      Ingresso
-                    </p>
-
-                    <p className="font-medium text-white">
-                      {ticket.ticketName}
-                    </p>
-                  </div>
-                </div>
+              <div className="rounded-xl bg-white/[0.04] px-4 py-3">
+                <dt className="text-xs text-white/50">Valor</dt>
+                <dd className="mt-0.5 text-sm font-medium tabular-nums text-white">
+                  {ticket.isCourtesy ? "Cortesia" : formatPrice(Number(ticket.price))}
+                </dd>
               </div>
-
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="flex items-center gap-3">
-                  <DollarSign className="text-purple-400" />
-
-                  <div>
-                    <p className="text-xs text-zinc-500">
-                      Valor
-                    </p>
-
-                    <p className="font-medium text-white">
-                      {ticket.isCourtesy
-                        ? "Cortesia"
-                        : Number(ticket.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-                    </p>
-                  </div>
-                </div>
+              <div className="rounded-xl bg-white/[0.04] px-4 py-3">
+                <dt className="text-xs text-white/50">Comprado em</dt>
+                <dd className="mt-0.5 text-sm font-medium tabular-nums text-white">
+                  {new Date(ticket.purchaseDate).toLocaleDateString("pt-BR")}
+                </dd>
               </div>
-
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="flex items-center gap-3">
-                  <Calendar className="text-purple-400" />
-
-                  <div>
-                    <p className="text-xs text-zinc-500">
-                      Data da compra
-                    </p>
-
-                    <p className="font-medium text-white">
-                      {new Date(ticket.purchaseDate).toLocaleDateString(
-                        "pt-BR",
-                        {
-                          day: "2-digit",
-                          month: "long",
-                          year: "numeric",
-                        }
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-            </div>
+            </dl>
 
             <Button
-              variant="event"
-              className="mt-8 h-12 w-full text-base"
-              disabled={ticket.entryStatus === "ENTERED" || ticket.status !== "CONFIRMED"}
+              variant="brand"
+              size="xl"
+              className="mt-6 w-full cursor-pointer"
+              disabled={blocked}
               onClick={confirmCheckin}
             >
-              <CircleCheckBig className="mr-2 h-5 w-5" />
-
+              <CircleCheckBig aria-hidden />
               {ticket.entryStatus === "ENTERED"
-                ? "Ingresso já utilizado"
+                ? "Este ingresso já foi usado"
                 : ticket.status !== "CONFIRMED"
                   ? "Pagamento não confirmado"
                   : "Liberar entrada"}
             </Button>
-
           </div>
-
         )}
-      </div>
+      </Page>
     </div>
   );
 }

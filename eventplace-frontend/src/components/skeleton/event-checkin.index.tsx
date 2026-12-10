@@ -1,34 +1,17 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Uma linha da lista "Quem entrou".
 export function EventCheckinSkeleton() {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-
-      <div className="flex items-center justify-between">
-
-        <div className="space-y-2">
-          <Skeleton className="h-5 w-44" />
-          <Skeleton className="h-4 w-64" />
-        </div>
-
-        <Skeleton className="h-6 w-20 rounded-full" />
-
+    <li className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:gap-6" aria-hidden>
+      <div className="flex-1 space-y-2">
+        <Skeleton className="h-4 w-44" />
+        <Skeleton className="h-3.5 w-60" />
       </div>
-
-      <div className="mt-5 flex gap-8">
-
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-4 w-4 rounded-full" />
-          <Skeleton className="h-4 w-28" />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-4 w-4 rounded-full" />
-          <Skeleton className="h-4 w-40" />
-        </div>
-
+      <div className="flex gap-6">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-4 w-28" />
       </div>
-
-    </div>
+    </li>
   );
 }
