@@ -378,3 +378,16 @@ export class EventEndedException extends HttpException {
     );
   }
 }
+
+export class DemoAccountLockedException extends HttpException {
+  constructor() {
+    super(
+      {
+        message:
+          'Esta é uma conta de demonstração: senha, e-mail e exclusão estão bloqueados. Crie a sua conta para testar essas opções.',
+        error: 'DEMO_ACCOUNT_LOCKED',
+      },
+      HttpStatus.FORBIDDEN,
+    );
+  }
+}

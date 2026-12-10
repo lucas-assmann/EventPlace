@@ -223,3 +223,43 @@ describe('UserService - cadastro e exclusão', () => {
     });
   });
 });
+
+describe('UserService - contas de demonstração', () => {
+  let prisma: FakePrisma;
+  let service: UserService;
+
+  beforeEach(async () => {
+    prisma = fakePrisma();
+    service = new UserService(
+      prisma as unknown as PrismaService,
+      {} as GetCep,
+      {} as EmailService,
+      new UserAge(),
+    );
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'demo',
+      email: 'cliente@eventplace.demo',
+      password: await hashPassword('demo1234'),
+    });
+  });
+
+  it('não troca a senha', async () => {
+    await expect(
+      service.updatePassword('demo', 'outra-senha', 'demo1234'),
+    ).rejects.toMatchObject({ response: { error: 'DEMO_ACCOUNT_LOCKED' } });
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it('não troca o e-mail', async () => {
+    await expect(
+      service.requestEmailChange('demo', 'novo@exemplo.com', 'demo1234'),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('não é excluída', async () => {
+    await expect(service.remove('demo', 'token')).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(prisma.user.delete).not.toHaveBeenCalled();
+  });
+});

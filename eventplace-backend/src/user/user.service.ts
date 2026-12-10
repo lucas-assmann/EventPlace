@@ -3,8 +3,10 @@ import { verify } from '@node-rs/argon2';
 import { EmailService } from 'src/utils/email';
 import { GetCep } from 'src/utils/get.cep.utils';
 import { UserAge } from 'src/utils/user.age';
+import { isDemoAccount } from 'src/seed/demo-accounts';
 import {
   AccountWithActiveSalesException,
+  DemoAccountLockedException,
   DateInvalidException,
   EmailOrCodeInvalidException,
   InvalidPasswordException,
@@ -292,6 +294,10 @@ export class UserService {
       throw new InvalidPasswordException();
     }
 
+    if (isDemoAccount(user.email)) {
+      throw new DemoAccountLockedException();
+    }
+
     const email = newEmail.trim();
 
     if (email === user.email) {
@@ -342,6 +348,10 @@ export class UserService {
       throw new InvalidPasswordException();
     }
 
+    if (isDemoAccount(oldPasswordDB.email)) {
+      throw new DemoAccountLockedException();
+    }
+
     await this.prisma.sessionList.deleteMany({
       where: { userId: id },
     });
@@ -357,6 +367,11 @@ export class UserService {
   }
 
   async remove(id: string, token: string) {
+    const account = await this.prisma.user.findUnique({ where: { id } });
+    if (account && isDemoAccount(account.email)) {
+      throw new DemoAccountLockedException();
+    }
+
     // Excluir a conta apaga em cascata os eventos dela e os ingressos que os
     // clientes compraram. Só é possível depois que esses eventos terminam.
     const activeSales = await this.prisma.ticket.count({
